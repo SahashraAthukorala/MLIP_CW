@@ -85,7 +85,8 @@ app/streamlit_app.py         web front end
 tests/test_pipeline.py       schema, cleaning, preprocessing, prediction-shape, API tests
 models/                      tnr_model_v<version>.joblib + metadata_v<version>.json, LATEST
 reports/                     CV tables, leaderboard, test comparison, fairness and monitoring CSVs
-reports/figures/             every plot used in the report
+reports/figures/             every plot used in the report (architecture.png = system diagram)
+docs/                        TNR_Architecture_and_Models.html (architecture, models, code, metrics) + coursework report (.docx)
 mlflow.db, mlruns/           MLflow experiment tracking store and artefacts
 logs/predictions.csv         every API request (input to monitoring)
 ```
