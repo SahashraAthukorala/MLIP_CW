@@ -1,0 +1,513 @@
+{
+  "raw_shape": [
+    99998,
+    32
+  ],
+  "quality": {
+    "missing_pct": {
+      "dwell_time": 7.93
+    },
+    "n_duplicates": 0,
+    "temp_inconsistent": 974,
+    "temp_inconsistent_max": 109.0,
+    "bookings_gt_forecast": 243,
+    "constant_columns": [
+      "train_class"
+    ]
+  },
+  "split": {
+    "train_rows": 79998,
+    "test_rows": 20000,
+    "train_incident_rate": 0.1461286532163304,
+    "test_incident_rate": 0.1461
+  },
+  "cv": {
+    "logistic_regression": {
+      "best_params": {
+        "C": 0.1,
+        "class_weight": null
+      },
+      "cv_pr_auc_mean": 0.31534880686430544,
+      "cv_roc_auc_mean": 0.7019868310464318,
+      "cv_f1_mean": 0.10466469556754854,
+      "cv_recall_mean": 0.05722840034217279,
+      "cv_precision_mean": 0.6138597415865923,
+      "cv_balanced_accuracy_mean": 0.5255325647605107,
+      "cv_pr_auc_std": 0.004398333438746559,
+      "cv_roc_auc_std": 0.0027982922821404342,
+      "cv_f1_std": 0.007818210709791249,
+      "cv_recall_std": 0.004497327434763017,
+      "cv_precision_std": 0.030367581783403645,
+      "cv_balanced_accuracy_std": 0.002281628307537291,
+      "cv_train_pr_auc": 0.3197866197859957,
+      "n_combinations": 8,
+      "search_seconds": 49.9,
+      "mlflow_run_id": "ee749660317c41b0b8c9c039f60d93b6"
+    },
+    "random_forest": {
+      "best_params": {
+        "class_weight": "balanced_subsample",
+        "max_depth": 24,
+        "min_samples_leaf": 8,
+        "n_estimators": 150
+      },
+      "cv_pr_auc_mean": 0.3749153229496237,
+      "cv_roc_auc_mean": 0.7501388546273141,
+      "cv_f1_mean": 0.3849437882658682,
+      "cv_recall_mean": 0.40855431993156544,
+      "cv_precision_mean": 0.3640661840036302,
+      "cv_balanced_accuracy_mean": 0.6431641976634619,
+      "cv_pr_auc_std": 0.004423401771931754,
+      "cv_roc_auc_std": 0.002495260072596023,
+      "cv_f1_std": 0.007880725728460892,
+      "cv_recall_std": 0.009940693958141298,
+      "cv_precision_std": 0.009614745309268634,
+      "cv_balanced_accuracy_std": 0.004907695681811511,
+      "cv_train_pr_auc": 0.5936155864379223,
+      "n_combinations": 8,
+      "search_seconds": 402.3,
+      "mlflow_run_id": "42ccfc310f214af880e8ceda0c7cd40e"
+    }
+  },
+  "thresholds": {
+    "logistic_regression": 0.09,
+    "random_forest": 0.28
+  },
+  "test": {
+    "logistic_regression": {
+      "at_chosen_threshold": {
+        "roc_auc": 0.706536258046685,
+        "pr_auc": 0.3218996643268799,
+        "accuracy": 0.4402,
+        "balanced_accuracy": 0.6176021377616042,
+        "precision": 0.19006592747977225,
+        "recall": 0.8682409308692677,
+        "f1": 0.3118623232944069,
+        "brier": 0.11394232808810885,
+        "threshold": 0.09,
+        "tp": 2537,
+        "fp": 10811,
+        "fn": 385,
+        "tn": 6267,
+        "expected_cost_gbp": 3665250
+      },
+      "at_0.5": {
+        "roc_auc": 0.706536258046685,
+        "pr_auc": 0.3218996643268799,
+        "accuracy": 0.856,
+        "balanced_accuracy": 0.5229309030939814,
+        "precision": 0.5795454545454546,
+        "recall": 0.052361396303901436,
+        "f1": 0.096045197740113,
+        "brier": 0.11394232808810885,
+        "threshold": 0.5,
+        "tp": 153,
+        "fp": 111,
+        "fn": 2769,
+        "tn": 16967,
+        "expected_cost_gbp": 6950250
+      }
+    },
+    "random_forest": {
+      "at_chosen_threshold": {
+        "roc_auc": 0.7617319543401901,
+        "pr_auc": 0.38981381381541624,
+        "accuracy": 0.52065,
+        "balanced_accuracy": 0.6655605568331284,
+        "precision": 0.21640711428814569,
+        "recall": 0.8702943189596167,
+        "f1": 0.3466230491378723,
+        "brier": 0.14865742494867043,
+        "threshold": 0.28,
+        "tp": 2543,
+        "fp": 9208,
+        "fn": 379,
+        "tn": 7870,
+        "expected_cost_gbp": 3249500
+      },
+      "at_0.5": {
+        "roc_auc": 0.7617319543401901,
+        "pr_auc": 0.38981381381541624,
+        "accuracy": 0.81135,
+        "balanced_accuracy": 0.6593327799277287,
+        "precision": 0.376630907509423,
+        "recall": 0.44455852156057496,
+        "f1": 0.40778527703657197,
+        "brier": 0.14865742494867043,
+        "threshold": 0.5,
+        "tp": 1299,
+        "fp": 2150,
+        "fn": 1623,
+        "tn": 14928,
+        "expected_cost_gbp": 4595000
+      }
+    }
+  },
+  "baseline_majority": {
+    "roc_auc": 0.5,
+    "pr_auc": 0.1461,
+    "accuracy": 0.8539,
+    "balanced_accuracy": 0.5,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "brier": 0.12475479082100682,
+    "threshold": 0.5,
+    "tp": 0,
+    "fp": 0,
+    "fn": 2922,
+    "tn": 17078,
+    "expected_cost_gbp": 7305000
+  },
+  "baseline_flag_all_cost": 4269500,
+  "chosen_model": "random_forest",
+  "learning_curve": {
+    "train_size": [
+      5333,
+      17332,
+      29332,
+      41332,
+      53332
+    ],
+    "train": [
+      0.6501,
+      0.618,
+      0.6131,
+      0.6058,
+      0.5987
+    ],
+    "cv": [
+      0.3209,
+      0.3488,
+      0.3575,
+      0.3629,
+      0.3692
+    ]
+  },
+  "feature_importance": [
+    {
+      "feature": "on_train_bookings",
+      "importance": 0.1419,
+      "std": 0.0035
+    },
+    {
+      "feature": "location",
+      "importance": 0.0461,
+      "std": 0.0017
+    },
+    {
+      "feature": "off_train_bookings",
+      "importance": 0.0217,
+      "std": 0.0032
+    },
+    {
+      "feature": "dwell_time",
+      "importance": 0.0213,
+      "std": 0.002
+    },
+    {
+      "feature": "origin",
+      "importance": 0.0175,
+      "std": 0.0008
+    },
+    {
+      "feature": "train_route_id",
+      "importance": 0.0125,
+      "std": 0.0014
+    },
+    {
+      "feature": "train_service",
+      "importance": 0.0115,
+      "std": 0.0024
+    },
+    {
+      "feature": "location_hour",
+      "importance": 0.0114,
+      "std": 0.0022
+    },
+    {
+      "feature": "dest",
+      "importance": 0.0087,
+      "std": 0.0014
+    },
+    {
+      "feature": "dest_part_of_day",
+      "importance": 0.0083,
+      "std": 0.0008
+    },
+    {
+      "feature": "origin_part_of_day",
+      "importance": 0.0073,
+      "std": 0.002
+    },
+    {
+      "feature": "on_train_forecast",
+      "importance": 0.0061,
+      "std": 0.0006
+    },
+    {
+      "feature": "day",
+      "importance": 0.0059,
+      "std": 0.0006
+    },
+    {
+      "feature": "location_part_of_day",
+      "importance": 0.0051,
+      "std": 0.001
+    },
+    {
+      "feature": "month",
+      "importance": 0.002,
+      "std": 0.0003
+    }
+  ],
+  "fairness": {
+    "location": [
+      {
+        "location": "DON",
+        "n_rows": 2487,
+        "share_of_data": 0.1244,
+        "actual_incident_rate": 0.1343,
+        "flagged_rate": 0.5171,
+        "recall": 0.7485,
+        "precision": 0.1944
+      },
+      {
+        "location": "PBO",
+        "n_rows": 2327,
+        "share_of_data": 0.1164,
+        "actual_incident_rate": 0.1336,
+        "flagged_rate": 0.6506,
+        "recall": 0.8489,
+        "precision": 0.1744
+      },
+      {
+        "location": "KGX",
+        "n_rows": 1719,
+        "share_of_data": 0.086,
+        "actual_incident_rate": 0.192,
+        "flagged_rate": 0.9034,
+        "recall": 0.9818,
+        "precision": 0.2086
+      },
+      {
+        "location": "YRK",
+        "n_rows": 1673,
+        "share_of_data": 0.0836,
+        "actual_incident_rate": 0.2463,
+        "flagged_rate": 0.8745,
+        "recall": 0.9733,
+        "precision": 0.2741
+      },
+      {
+        "location": "NNG",
+        "n_rows": 1588,
+        "share_of_data": 0.0794,
+        "actual_incident_rate": 0.1083,
+        "flagged_rate": 0.4137,
+        "recall": 0.7558,
+        "precision": 0.1979
+      },
+      {
+        "location": "GRA",
+        "n_rows": 1584,
+        "share_of_data": 0.0792,
+        "actual_incident_rate": 0.1004,
+        "flagged_rate": 0.4678,
+        "recall": 0.8616,
+        "precision": 0.1849
+      },
+      {
+        "location": "NCL",
+        "n_rows": 1525,
+        "share_of_data": 0.0762,
+        "actual_incident_rate": 0.1272,
+        "flagged_rate": 0.6938,
+        "recall": 0.8866,
+        "precision": 0.1626
+      },
+      {
+        "location": "DAR",
+        "n_rows": 1497,
+        "share_of_data": 0.0748,
+        "actual_incident_rate": 0.0929,
+        "flagged_rate": 0.4422,
+        "recall": 0.7338,
+        "precision": 0.1541
+      },
+      {
+        "location": "WKF",
+        "n_rows": 1461,
+        "share_of_data": 0.073,
+        "actual_incident_rate": 0.0684,
+        "flagged_rate": 0.2505,
+        "recall": 0.64,
+        "precision": 0.1749
+      },
+      {
+        "location": "LDS",
+        "n_rows": 1004,
+        "share_of_data": 0.0502,
+        "actual_incident_rate": 0.3944,
+        "flagged_rate": 0.8287,
+        "recall": 0.9798,
+        "precision": 0.4663
+      },
+      {
+        "location": "DHM",
+        "n_rows": 978,
+        "share_of_data": 0.0489,
+        "actual_incident_rate": 0.1053,
+        "flagged_rate": 0.4387,
+        "recall": 0.8155,
+        "precision": 0.1958
+      },
+      {
+        "location": "EDB",
+        "n_rows": 839,
+        "share_of_data": 0.042,
+        "actual_incident_rate": 0.2014,
+        "flagged_rate": 0.8522,
+        "recall": 0.9645,
+        "precision": 0.228
+      },
+      {
+        "location": "BWK",
+        "n_rows": 775,
+        "share_of_data": 0.0388,
+        "actual_incident_rate": 0.0839,
+        "flagged_rate": 0.3523,
+        "recall": 0.5846,
+        "precision": 0.1392
+      },
+      {
+        "location": "RET",
+        "n_rows": 543,
+        "share_of_data": 0.0272,
+        "actual_incident_rate": 0.07,
+        "flagged_rate": 0.372,
+        "recall": 0.6842,
+        "precision": 0.1287
+      }
+    ],
+    "location_part_of_day": [
+      {
+        "location_part_of_day": "Evening",
+        "n_rows": 4998,
+        "share_of_data": 0.2499,
+        "actual_incident_rate": 0.1505,
+        "flagged_rate": 0.6048,
+        "recall": 0.8617,
+        "precision": 0.2144
+      },
+      {
+        "location_part_of_day": "Noon",
+        "n_rows": 4980,
+        "share_of_data": 0.249,
+        "actual_incident_rate": 0.1719,
+        "flagged_rate": 0.7245,
+        "recall": 0.9474,
+        "precision": 0.2248
+      },
+      {
+        "location_part_of_day": "Morning",
+        "n_rows": 4731,
+        "share_of_data": 0.2366,
+        "actual_incident_rate": 0.1598,
+        "flagged_rate": 0.6474,
+        "recall": 0.8915,
+        "precision": 0.22
+      },
+      {
+        "location_part_of_day": "Night",
+        "n_rows": 2873,
+        "share_of_data": 0.1436,
+        "actual_incident_rate": 0.1062,
+        "flagged_rate": 0.4118,
+        "recall": 0.7246,
+        "precision": 0.1868
+      },
+      {
+        "location_part_of_day": "Early Morning",
+        "n_rows": 2171,
+        "share_of_data": 0.1086,
+        "actual_incident_rate": 0.1082,
+        "flagged_rate": 0.3823,
+        "recall": 0.7574,
+        "precision": 0.2145
+      },
+      {
+        "location_part_of_day": "Late Night",
+        "n_rows": 247,
+        "share_of_data": 0.0124,
+        "actual_incident_rate": 0.0729,
+        "flagged_rate": 0.1781,
+        "recall": 0.6111,
+        "precision": 0.25
+      }
+    ]
+  },
+  "artefacts": {
+    "model": "tnr_model_v1.0.0.joblib",
+    "metadata": "metadata_v1.0.0.json",
+    "mlflow_final_run": "c96d648661bb4be9b1d04d21a048e058"
+  },
+  "monitoring": [
+    {
+      "batch": "2023-H1",
+      "rows": 3341,
+      "max_psi": 0.1413,
+      "features_alert": "-",
+      "flagged_rate": 0.5729,
+      "actual_rate": 0.1383,
+      "recall": 0.8615,
+      "pr_auc": 0.3816,
+      "alert": "OK"
+    },
+    {
+      "batch": "2023-H2",
+      "rows": 6987,
+      "max_psi": 0.0601,
+      "features_alert": "-",
+      "flagged_rate": 0.6147,
+      "actual_rate": 0.1587,
+      "recall": 0.8828,
+      "pr_auc": 0.3937,
+      "alert": "OK"
+    },
+    {
+      "batch": "2024-H1",
+      "rows": 6722,
+      "max_psi": 0.2623,
+      "features_alert": "temp",
+      "flagged_rate": 0.5512,
+      "actual_rate": 0.1324,
+      "recall": 0.8494,
+      "pr_auc": 0.3839,
+      "alert": "data drift (PSI 0.26 > 0.2)"
+    },
+    {
+      "batch": "2024-H2",
+      "rows": 2950,
+      "max_psi": 1.0859,
+      "features_alert": "temp",
+      "flagged_rate": 0.6227,
+      "actual_rate": 0.1563,
+      "recall": 0.8894,
+      "pr_auc": 0.4075,
+      "alert": "data drift (PSI 1.09 > 0.2)"
+    },
+    {
+      "batch": "simulated drift",
+      "rows": 2950,
+      "max_psi": 5.6231,
+      "features_alert": "temp, rain_1h, weather_main",
+      "flagged_rate": 0.7919,
+      "actual_rate": 0.1563,
+      "recall": 0.9544,
+      "pr_auc": 0.3973,
+      "alert": "data drift (PSI 5.62 > 0.2)"
+    }
+  ],
+  "runtime_seconds": 598.5
+}

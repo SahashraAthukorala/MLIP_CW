@@ -1,0 +1,101 @@
+{
+  "model_version": "2.0.0",
+  "created_utc": "2026-12-04T11:08:36+00:00",
+  "python": "3.13.18",
+  "sklearn": "1.9.1",
+  "model_name": "ensemble_rf_hgb",
+  "threshold": 0.14,
+  "best_params": {
+    "random_forest_v2": {
+      "class_weight": "balanced_subsample",
+      "max_depth": null,
+      "max_features": 0.2,
+      "max_samples": null,
+      "min_samples_leaf": 5,
+      "n_estimators": 300
+    },
+    "hist_gradient_boosting": {
+      "min_samples_leaf": 100,
+      "max_leaf_nodes": 31,
+      "max_iter": 600,
+      "max_features": 0.3,
+      "learning_rate": 0.05,
+      "l2_regularization": 1.0,
+      "class_weight": null
+    }
+  },
+  "cv_metrics": {
+    "cv_pr_auc_mean": 0.39071195920485324,
+    "cv_pr_auc_std": 0.0029864727928044384,
+    "cv_roc_auc_mean": 0.7633693431154448
+  },
+  "test_metrics": {
+    "roc_auc": 0.7750890166221274,
+    "pr_auc": 0.4116316864111837,
+    "accuracy": 0.5205,
+    "balanced_accuracy": 0.6698697100127378,
+    "precision": 0.21784021665538253,
+    "recall": 0.8809034907597536,
+    "f1": 0.34930112634007326,
+    "brier": 0.10892167863788445,
+    "threshold": 0.14,
+    "tp": 2574,
+    "fp": 9242,
+    "fn": 348,
+    "tn": 7836,
+    "expected_cost_gbp": 3180500
+  },
+  "compared_with": {
+    "version": "1.0.0",
+    "test_metrics": {
+      "roc_auc": 0.7617319543401901,
+      "pr_auc": 0.38981381381541624,
+      "accuracy": 0.52065,
+      "balanced_accuracy": 0.6655605568331284,
+      "precision": 0.21640711428814569,
+      "recall": 0.8702943189596167,
+      "f1": 0.3466230491378723,
+      "brier": 0.14865742494867046,
+      "threshold": 0.28,
+      "tp": 2543,
+      "fp": 9208,
+      "fn": 379,
+      "tn": 7870,
+      "expected_cost_gbp": 3249500
+    }
+  },
+  "data_file_md5": "87674ea431899919bdedb6e6a8452f3a",
+  "train_rows": 79998,
+  "input_columns": [
+    "origin",
+    "dest",
+    "location",
+    "dwell_time",
+    "on_train_bookings",
+    "on_train_forecast",
+    "off_train_bookings",
+    "temp",
+    "feels_like",
+    "temp_min",
+    "temp_max",
+    "pressure",
+    "humidity",
+    "wind_speed",
+    "rain_1h",
+    "snow_1h",
+    "clouds_all",
+    "weather_main",
+    "month",
+    "day",
+    "location_hour",
+    "location_part_of_day",
+    "origin_part_of_day",
+    "dest_part_of_day",
+    "train_route_id",
+    "train_service"
+  ],
+  "cost_assumptions": {
+    "false_negative_gbp": 2500,
+    "false_positive_gbp": 250
+  }
+}

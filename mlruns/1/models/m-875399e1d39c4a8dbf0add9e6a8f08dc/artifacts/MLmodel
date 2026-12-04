@@ -1,0 +1,52 @@
+artifact_path: /home/claude/TNR_Project/mlruns/1/models/m-875399e1d39c4a8dbf0add9e6a8f08dc/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.13.18
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-875399e1d39c4a8dbf0add9e6a8f08dc
+model_size_bytes: 45038010
+model_uuid: m-875399e1d39c4a8dbf0add9e6a8f08dc
+prompts: null
+run_id: c96d648661bb4be9b1d04d21a048e058
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "string", "name": "origin", "required": true}, {"type": "string",
+    "name": "dest", "required": true}, {"type": "string", "name": "location", "required":
+    true}, {"type": "double", "name": "dwell_time", "required": false}, {"type": "double",
+    "name": "on_train_bookings", "required": true}, {"type": "double", "name": "on_train_forecast",
+    "required": true}, {"type": "double", "name": "off_train_bookings", "required":
+    true}, {"type": "double", "name": "temp", "required": true}, {"type": "double",
+    "name": "feels_like", "required": true}, {"type": "double", "name": "temp_min",
+    "required": true}, {"type": "double", "name": "temp_max", "required": true}, {"type":
+    "double", "name": "pressure", "required": true}, {"type": "double", "name": "humidity",
+    "required": true}, {"type": "double", "name": "wind_speed", "required": true},
+    {"type": "double", "name": "rain_1h", "required": true}, {"type": "double", "name":
+    "snow_1h", "required": true}, {"type": "double", "name": "clouds_all", "required":
+    true}, {"type": "string", "name": "weather_main", "required": true}, {"type":
+    "string", "name": "month", "required": true}, {"type": "string", "name": "day",
+    "required": true}, {"type": "double", "name": "location_hour", "required": true},
+    {"type": "string", "name": "location_part_of_day", "required": true}, {"type":
+    "string", "name": "origin_part_of_day", "required": true}, {"type": "string",
+    "name": "dest_part_of_day", "required": true}, {"type": "string", "name": "train_route_id",
+    "required": true}, {"type": "double", "name": "train_service", "required": true}]'
+  outputs: '[{"type": "long", "required": true}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-03 09:34:09.475821'

@@ -1,0 +1,131 @@
+{
+  "model_version": "3.0.0",
+  "created_utc": "2026-12-04T12:11:57+00:00",
+  "python": "3.13.18",
+  "sklearn": "1.9.1",
+  "model_name": "ensemble_v3",
+  "threshold": 0.14,
+  "best_params": {
+    "hgb_v3": {
+      "learning_rate": 0.03,
+      "max_iter": 1000,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0,
+      "max_features": 0.5
+    },
+    "rf_v3": {
+      "n_estimators": 300,
+      "max_features": 0.2,
+      "min_samples_leaf": 5,
+      "class_weight": "balanced_subsample"
+    },
+    "features": "FeatureBuilderV3 (src/features_v3.py)",
+    "ensemble": "soft voting, equal weights"
+  },
+  "cv_metrics": {
+    "cv_pr_auc_mean": 0.4020827145707534,
+    "cv_pr_auc_std": 0.005931448766284842,
+    "cv_roc_auc_mean": 0.7706083093573115
+  },
+  "test_metrics": {
+    "roc_auc": 0.7808589353563098,
+    "pr_auc": 0.42102194058164066,
+    "accuracy": 0.56155,
+    "balanced_accuracy": 0.6821339084455194,
+    "precision": 0.2300304737279527,
+    "recall": 0.8524982888432581,
+    "f1": 0.36230092356919497,
+    "brier": 0.10726927814630742,
+    "threshold": 0.14,
+    "tp": 2491,
+    "fp": 8338,
+    "fn": 431,
+    "tn": 8740,
+    "expected_cost_gbp": 3162000
+  },
+  "compared_with": {
+    "1.0.0": {
+      "roc_auc": 0.7617319543401901,
+      "pr_auc": 0.38981381381541624,
+      "accuracy": 0.52065,
+      "balanced_accuracy": 0.6655605568331284,
+      "precision": 0.21640711428814569,
+      "recall": 0.8702943189596167,
+      "f1": 0.3466230491378723,
+      "brier": 0.14865742494867043,
+      "threshold": 0.28,
+      "tp": 2543,
+      "fp": 9208,
+      "fn": 379,
+      "tn": 7870,
+      "expected_cost_gbp": 3249500
+    },
+    "2.0.0": {
+      "roc_auc": 0.7750890166221274,
+      "pr_auc": 0.4116316864111837,
+      "accuracy": 0.5205,
+      "balanced_accuracy": 0.6698697100127378,
+      "precision": 0.21784021665538253,
+      "recall": 0.8809034907597536,
+      "f1": 0.34930112634007326,
+      "brier": 0.10892167863788448,
+      "threshold": 0.14,
+      "tp": 2574,
+      "fp": 9242,
+      "fn": 348,
+      "tn": 7836,
+      "expected_cost_gbp": 3180500
+    }
+  },
+  "optional_station_thresholds": {
+    "BWK": 0.12,
+    "DAR": 0.12,
+    "DHM": 0.12,
+    "DON": 0.15,
+    "EDB": 0.12,
+    "GRA": 0.12,
+    "KGX": 0.14,
+    "LDS": 0.16,
+    "NCL": 0.14,
+    "NNG": 0.14,
+    "PBO": 0.11,
+    "RET": 0.14,
+    "WKF": 0.16,
+    "YRK": 0.13
+  },
+  "data_file_md5": "87674ea431899919bdedb6e6a8452f3a",
+  "train_rows": 79998,
+  "input_columns": [
+    "origin",
+    "dest",
+    "location",
+    "dwell_time",
+    "on_train_bookings",
+    "on_train_forecast",
+    "off_train_bookings",
+    "temp",
+    "feels_like",
+    "temp_min",
+    "temp_max",
+    "pressure",
+    "humidity",
+    "wind_speed",
+    "rain_1h",
+    "snow_1h",
+    "clouds_all",
+    "weather_main",
+    "month",
+    "day",
+    "location_hour",
+    "location_part_of_day",
+    "origin_part_of_day",
+    "dest_part_of_day",
+    "train_route_id",
+    "train_service"
+  ],
+  "cost_assumptions": {
+    "false_negative_gbp": 2500,
+    "false_positive_gbp": 250
+  }
+}

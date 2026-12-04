@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TNR Pipeline Notebook: Environment Setup &amp; Code Guide</title>
+<style>
+:root{
+  --bg:#f7f6f3; --paper:#ffffff; --ink:#1d2329; --muted:#5d6873; --line:#e3e1dc;
+  --accent:#b4531a; --accent-soft:#fbefe6; --blue:#245b94; --blue-soft:#e8f0f9;
+  --green:#2e7d4f; --green-soft:#e7f4ec; --warn:#8a5a00; --warn-soft:#fff5dc;
+  --code-bg:#0d1117;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--blue)}
+code{font-family:"Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;font-size:.88em;background:#eeece7;padding:.08em .35em;border-radius:4px}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px 40px 24px;border-right:1px solid var(--line);font-size:14px}
+nav .brand{font-weight:700;font-size:15px;margin-bottom:14px;color:var(--accent);letter-spacing:.02em}
+nav ol,nav ul{margin:0;padding-left:18px}
+nav li{margin:3px 0}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--accent)}
+nav .group{margin-top:16px;font-weight:600;color:var(--muted);text-transform:uppercase;font-size:11.5px;letter-spacing:.08em}
+main{padding:40px 48px 120px;min-width:0}
+h1{font-size:34px;line-height:1.2;margin:0 0 8px}
+h2{font-size:25px;margin:64px 0 14px;padding-top:14px;border-top:2px solid var(--ink)}
+h3{font-size:19px;margin:34px 0 10px}
+h4{margin:0;font-size:16.5px}
+.lede{font-size:18px;color:var(--muted);max-width:820px;margin:0 0 26px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 10px}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.fact b{display:block;font-size:19px}
+.fact span{color:var(--muted);font-size:13px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin:16px 0}
+.callout{border-left:4px solid var(--blue);background:var(--blue-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.ok{border-color:var(--green);background:var(--green-soft)}
+.callout.accent{border-color:var(--accent);background:var(--accent-soft)}
+pre.cmd{background:var(--code-bg);color:#e6edf3;padding:14px 16px;border-radius:8px;overflow:auto;font:14px/1.55 "Cascadia Code",Consolas,monospace;margin:10px 0}
+pre.cmd .c{color:#8b949e}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:4px 0 12px 46px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:#f1efea;font-weight:600}
+.pkg td:first-child{white-space:nowrap}
+.cell{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px 16px;margin:18px 0 26px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.cell header{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.cellno{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.hl{border-radius:8px;overflow:auto;margin:6px 0 12px}
+.hl pre{margin:0;padding:14px 16px;font:13.5px/1.55 "Cascadia Code",Consolas,monospace}
+.what{margin:6px 0 12px}
+table.lines td:first-child{width:42%;font-size:13px}
+table.lines td:first-child code{background:none;padding:0;white-space:pre-wrap;word-break:break-word;color:#7a3410}
+.meta{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:14px}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 8px;border-radius:4px;background:var(--blue-soft);color:var(--blue);margin-right:6px}
+.tag.out{background:var(--green-soft);color:var(--green)}
+.note{margin-top:12px;background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14.5px}
+.lock{columns:3 220px;font-size:13px;padding-left:18px}
+.lock li{break-inside:avoid}
+details{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.flow span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px}
+.flow i{color:var(--muted);font-style:normal}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 18px 80px}}
+@media print{nav{display:none}.layout{display:block}.cell{break-inside:avoid}}
+pre { line-height: 125%; }
+td.linenos .normal { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #6e7681; background-color: #0d1117; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #e6edf3; background-color: #6e7681; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #6e7681 }
+.hl { background: #0d1117; color: #E6EDF3 }
+.hl .c { color: #8B949E; font-style: italic } /* Comment */
+.hl .err { color: #F85149 } /* Error */
+.hl .esc { color: #E6EDF3 } /* Escape */
+.hl .g { color: #E6EDF3 } /* Generic */
+.hl .k { color: #FF7B72 } /* Keyword */
+.hl .l { color: #A5D6FF } /* Literal */
+.hl .n { color: #E6EDF3 } /* Name */
+.hl .o { color: #FF7B72; font-weight: bold } /* Operator */
+.hl .x { color: #E6EDF3 } /* Other */
+.hl .p { color: #E6EDF3 } /* Punctuation */
+.hl .ch { color: #8B949E; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #8B949E; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Preproc */
+.hl .cpf { color: #8B949E; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #8B949E; font-style: italic } /* Comment.Single */
+.hl .cs { color: #8B949E; font-weight: bold; font-style: italic } /* Comment.Special */
+.hl .gd { color: #FFA198; background-color: #490202 } /* Generic.Deleted */
+.hl .ge { color: #E6EDF3; font-style: italic } /* Generic.Emph */
+.hl .ges { color: #E6EDF3; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #FFA198 } /* Generic.Error */
+.hl .gh { color: #79C0FF; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #56D364; background-color: #0F5323 } /* Generic.Inserted */
+.hl .go { color: #8B949E } /* Generic.Output */
+.hl .gp { color: #8B949E } /* Generic.Prompt */
+.hl .gs { color: #E6EDF3; font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #79C0FF } /* Generic.Subheading */
+.hl .gt { color: #FF7B72 } /* Generic.Traceback */
+.hl .g-Underline { color: #E6EDF3; text-decoration: underline } /* Generic.Underline */
+.hl .kc { color: #79C0FF } /* Keyword.Constant */
+.hl .kd { color: #FF7B72 } /* Keyword.Declaration */
+.hl .kn { color: #FF7B72 } /* Keyword.Namespace */
+.hl .kp { color: #79C0FF } /* Keyword.Pseudo */
+.hl .kr { color: #FF7B72 } /* Keyword.Reserved */
+.hl .kt { color: #FF7B72 } /* Keyword.Type */
+.hl .ld { color: #79C0FF } /* Literal.Date */
+.hl .m { color: #A5D6FF } /* Literal.Number */
+.hl .s { color: #A5D6FF } /* Literal.String */
+.hl .na { color: #E6EDF3 } /* Name.Attribute */
+.hl .nb { color: #E6EDF3 } /* Name.Builtin */
+.hl .nc { color: #F0883E; font-weight: bold } /* Name.Class */
+.hl .no { color: #79C0FF; font-weight: bold } /* Name.Constant */
+.hl .nd { color: #D2A8FF; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #FFA657 } /* Name.Entity */
+.hl .ne { color: #F0883E; font-weight: bold } /* Name.Exception */
+.hl .nf { color: #D2A8FF; font-weight: bold } /* Name.Function */
+.hl .nl { color: #79C0FF; font-weight: bold } /* Name.Label */
+.hl .nn { color: #FF7B72 } /* Name.Namespace */
+.hl .nx { color: #E6EDF3 } /* Name.Other */
+.hl .py { color: #79C0FF } /* Name.Property */
+.hl .nt { color: #7EE787 } /* Name.Tag */
+.hl .nv { color: #79C0FF } /* Name.Variable */
+.hl .ow { color: #FF7B72; font-weight: bold } /* Operator.Word */
+.hl .pm { color: #E6EDF3 } /* Punctuation.Marker */
+.hl .w { color: #6E7681 } /* Text.Whitespace */
+.hl .mb { color: #A5D6FF } /* Literal.Number.Bin */
+.hl .mf { color: #A5D6FF } /* Literal.Number.Float */
+.hl .mh { color: #A5D6FF } /* Literal.Number.Hex */
+.hl .mi { color: #A5D6FF } /* Literal.Number.Integer */
+.hl .mo { color: #A5D6FF } /* Literal.Number.Oct */
+.hl .sa { color: #79C0FF } /* Literal.String.Affix */
+.hl .sb { color: #A5D6FF } /* Literal.String.Backtick */
+.hl .sc { color: #A5D6FF } /* Literal.String.Char */
+.hl .dl { color: #79C0FF } /* Literal.String.Delimiter */
+.hl .sd { color: #A5D6FF } /* Literal.String.Doc */
+.hl .s2 { color: #A5D6FF } /* Literal.String.Double */
+.hl .se { color: #79C0FF } /* Literal.String.Escape */
+.hl .sh { color: #79C0FF } /* Literal.String.Heredoc */
+.hl .si { color: #A5D6FF } /* Literal.String.Interpol */
+.hl .sx { color: #A5D6FF } /* Literal.String.Other */
+.hl .sr { color: #79C0FF } /* Literal.String.Regex */
+.hl .s1 { color: #A5D6FF } /* Literal.String.Single */
+.hl .ss { color: #A5D6FF } /* Literal.String.Symbol */
+.hl .bp { color: #E6EDF3 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #D2A8FF; font-weight: bold } /* Name.Function.Magic */
+.hl .vc { color: #79C0FF } /* Name.Variable.Class */
+.hl .vg { color: #79C0FF } /* Name.Variable.Global */
+.hl .vi { color: #79C0FF } /* Name.Variable.Instance */
+.hl .vm { color: #79C0FF } /* Name.Variable.Magic */
+.hl .il { color: #A5D6FF } /* Literal.Number.Integer.Long */
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">TNR Notebook Guide</div>
+  <div class="group">Part A: Environment</div>
+  <ol>
+    <li><a href="#overview">What was set up</a></li>
+    <li><a href="#fixes">Problems found &amp; fixed</a></li>
+    <li><a href="#quickstart">Quick start</a></li>
+    <li><a href="#why">Why Python 3.13 + scikit-learn 1.9.1</a></li>
+    <li><a href="#install">Step-by-step installation</a></li>
+    <li><a href="#packages">What each package is for</a></li>
+    <li><a href="#vscode">Selecting the kernel in VS Code</a></li>
+    <li><a href="#verify">Verifying the setup</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+  </ol>
+  <div class="group">Part B: Notebook code</div>
+  <ol>
+    <li><a href="#arch">How the code is organised</a></li>
+    <li><a href="#s0">Setup</a></li>
+<li><a href="#s1">1.2 Data ingestion (2 marks)</a></li>
+<li><a href="#s2">1.3 Data overview: dimensions, data types and first 10 rows (2 marks)</a></li>
+<li><a href="#s3">1.4 Data quality analysis: % missing, duplicates, inconsistencies (2 marks)</a></li>
+<li><a href="#s4">1.5 Data cleaning: consistency fix (2 marks)</a></li>
+<li><a href="#s5">2.1 Descriptive analysis: summary statistics (numeric and non-numeric)</a></li>
+<li><a href="#s6">2.1 (cont.) Two meaningful visualisations of key features</a></li>
+<li><a href="#s7">2.2 Relationship exploration: correlation heatmap, trend plots and category comparisons</a></li>
+<li><a href="#s8">2.3 Target variable analysis: class balance, bias and how the distribution affects model design</a></li>
+<li><a href="#s9">3. Feature engineering &amp; transformation</a></li>
+<li><a href="#s10">3.1 Missing-data handling</a></li>
+<li><a href="#s11">3.2 Feature encoding and scaling</a></li>
+<li><a href="#s12">3.3 Feature crossing: new features justified by domain insight</a></li>
+<li><a href="#s13">3.4 Feature selection: which features are kept or dropped, and why</a></li>
+<li><a href="#s14">4.1 The reproducible pipeline</a></li>
+<li><a href="#s15">4.2 Two candidate model families, and 4.4 hyper-parameter tuning (GridSearchCV)</a></li>
+<li><a href="#s16">4.3 Experimental logging (MLflow)</a></li>
+<li><a href="#s17">5.2 Cross-validation results (stratified 5-fold)</a></li>
+<li><a href="#s18">Decision threshold from business cost (no test data used)</a></li>
+<li><a href="#s19">5.1 Metrics on the untouched test set</a></li>
+<li><a href="#s20">5.3 Result visualisations: ROC, precision-recall, confusion matrices, calibration, learning curve</a></li>
+<li><a href="#s21">5.4 Performance comparison and model selection</a></li>
+<li><a href="#s22">5.5 Interpreting the chosen model: learning curve, feature importance, cost trade-off</a></li>
+<li><a href="#s23">4.6 Versioning &amp; artefacts: save the chosen model with a version identifier</a></li>
+<li><a href="#s24">4.5 Tests (pytest): schema check, preprocessing assertion, prediction shape, API</a></li>
+<li><a href="#s25">5.6 Deployment: FastAPI service (+ Streamlit front end)</a></li>
+<li><a href="#s26">5.7 Monitoring the deployed model</a></li>
+<li><a href="#s27">6. Bias &amp; fairness evidence (for the critical reflection)</a></li>
+  </ol>
+  <div class="group">Appendix</div>
+  <ol>
+    <li><a href="#lock">Exact package versions</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1>TNR Train-Delay Incident Prediction: environment setup &amp; notebook code guide</h1>
+<p class="lede">How to install everything <code>notebooks/01_TNR_pipeline.ipynb</code> needs on Windows, and what every one of its 31 code cells does, line by line.</p>
+
+<div class="facts">
+  <div class="fact"><b>Python 3.13.18</b><span>same as the notebook was built with</span></div>
+  <div class="fact"><b>scikit-learn 1.9.1</b><span>pinned so the saved model loads</span></div>
+  <div class="fact"><b>pandas 3.1.2</b><span>text columns show as <code>str</code></span></div>
+  <div class="fact"><b>mlflow 3.18.0</b><span>experiment tracking + registry</span></div>
+  <div class="fact"><b>178 packages</b><span>pinned in <code>requirements-lock.txt</code></span></div>
+</div>
+
+<!-- =============================================================== -->
+<h2 id="overview">A1. What was set up</h2>
+<div class="callout ok"><b>Verified on this PC (4 Dec 2026):</b> all 31 code cells of the notebook ran from top to bottom with <b>no errors</b> in the new environment (about 8&frac12; minutes). Every chart now displays, the automated tests report <code>6 passed</code>, and the results match the original exactly: Random Forest selected, threshold 0.28, test ROC-AUC 0.762, PR-AUC 0.390, recall 0.870.</div>
+<table>
+<thead><tr><th>Item</th><th>Location</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Virtual environment</td><td><code>TNR_Project\TNR_Project\.venv</code></td><td>Python 3.13.18 (downloaded and managed by <b>uv</b>). Isolated: it does not touch any other Python on the machine.</td></tr>
+<tr><td>Jupyter kernel</td><td><b>TNR Project (Python 3.13)</b> (id <code>tnr-py313</code>)</td><td>Registered for your user, so it appears in VS Code and JupyterLab kernel pickers.</td></tr>
+<tr><td>Pinned versions</td><td><code>requirements-lock.txt</code></td><td>Exact versions of all 178 installed packages, for rebuilding the identical environment later.</td></tr>
+<tr><td>Original requirements</td><td><code>requirements.txt</code></td><td>Unchanged: the 15 direct dependencies with minimum versions.</td></tr>
+<tr><td>Second environment (VS Code's default here)</td><td><code>TNR_Project\.venv</code> (outer folder)</td><td>Python 3.15.2. Originally it had only Jupyter, so VS Code, which selects this interpreter for the workspace, failed with <code>ModuleNotFoundError: No module named 'numpy'</code>. The same 178 pinned packages are now installed in it as well, and the full notebook was verified on it (no errors, 6 tests passed, identical results). <b>Either environment now works.</b></td></tr>
+</tbody>
+</table>
+
+<!-- =============================================================== -->
+<h2 id="fixes">A2. Problems found while testing, and how they were fixed</h2>
+<p>The notebook was executed end to end in the new environment. It completed, but the run exposed the issues below. The results (thresholds, chosen parameters, test metrics) were identical to the original before and after the fixes.</p>
+<table>
+<thead><tr><th style="width:26%">Problem</th><th>Cause</th><th style="width:34%">Fix</th></tr></thead>
+<tbody>
+<tr><td><b>Six EDA charts never appeared</b> in the notebook (code cells 6, 8, 9, 10, 11, 15), each printing <i>"UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown"</i>. Already the case in the original notebook.</td>
+<td><code>src/evaluate.py</code> and <code>src/monitor.py</code> called <code>matplotlib.use("Agg")</code> on import (in cell 1). Agg can only write files, so every later <code>plt.show()</code> showed nothing. The PNGs were still saved to <code>reports/figures</code>.</td>
+<td>Both modules now switch to Agg <b>only when not running inside Jupyter</b> (<code>if "ipykernel" not in sys.modules</code>), and close each figure after saving it so the evaluation plots are not shown twice. Command-line scripts behave exactly as before.</td></tr>
+<tr><td><b>MLflow wrote artifacts outside the project</b>, into <code>C:\home\claude\TNR_Project\mlruns\…</code>, and could not find the older runs' artifacts.</td>
+<td><code>mlflow.db</code> was created on a Linux machine; its experiments and runs stored the absolute path <code>/home/claude/TNR_Project/…</code>, which on Windows means <code>C:\home\claude\…</code>.</td>
+<td>The 44 stored storage locations in <code>mlflow.db</code> were rewritten to this project folder (<code>file:C:/Users/…/TNR_Project/TNR_Project/mlruns/…</code>). All 38 runs and both registered model versions are kept; the existing artifacts in <code>mlruns/</code> now resolve. The folder created during testing was removed; an empty <code>C:\home</code> folder may remain and can be deleted.</td></tr>
+<tr><td>MLflow warning <i>"Failed to resolve installed pip version"</i>.</td><td>uv creates virtual environments without <code>pip</code>.</td><td><code>pip</code> installed into <code>.venv</code> (it also lets you use plain <code>pip install</code> after activating).</td></tr>
+</tbody>
+</table>
+<div class="callout">To keep your coursework outputs unchanged, the test runs were done on a <b>copy</b> of the project. Your <code>models/</code>, <code>reports/</code>, <code>logs/</code>, <code>mlruns/</code> and the notebook's saved outputs are exactly as they were. Re-run the notebook yourself when you want refreshed outputs, including the six EDA charts.</div>
+
+<!-- =============================================================== -->
+<h2 id="quickstart">A3. Quick start (the environment already exists)</h2>
+<ol class="steps">
+<li>Open the folder <code>TNR_Project\TNR_Project</code> (the one containing <code>src\</code>) in VS Code.</li>
+<li>Open <code>notebooks\01_TNR_pipeline.ipynb</code>, click <b>Select Kernel</b> (top-right) &rarr; <b>Jupyter Kernel&hellip;</b> &rarr; <b>TNR Project (Python 3.13)</b>.
+  (Or: <b>Python Environments&hellip;</b> &rarr; <code>.venv (3.13.18)</code>.)</li>
+<li>Click <b>Run All</b>. The whole notebook takes about <b>9 minutes</b> on this PC; the tuning cell (code cell 18) takes most of it.</li>
+</ol>
+<p>From a terminal instead:</p>
+<pre class="cmd"><span class="c"># PowerShell, from TNR_Project\TNR_Project</span>
+.\.venv\Scripts\Activate.ps1
+jupyter lab notebooks\01_TNR_pipeline.ipynb      <span class="c"># or: jupyter notebook ...</span></pre>
+
+<!-- =============================================================== -->
+<h2 id="why">A4. Why Python 3.13 and scikit-learn 1.9.1?</h2>
+<div class="card">
+<p>The notebook ships with a <b>pre-trained model</b>, <code>models/tnr_model_v1.0.0.joblib</code>. Its metadata file records how it was built:</p>
+<pre class="cmd">"python":  "3.13.18",
+"sklearn": "1.9.1"</pre>
+<p>A <code>.joblib</code> file is a <i>pickle</i>: it stores the Python objects (the Pipeline, the 150 trees, the custom <code>FeatureBuilder</code>) in the exact internal layout of the scikit-learn version that saved them. Loading it with a different scikit-learn version gives an <code>InconsistentVersionWarning</code> at best and an error or silently wrong predictions at worst. The tests, the FastAPI service and the Streamlit app all load this file, so scikit-learn is pinned to <b>1.9.1</b>.</p>
+<p>Python <b>3.13</b> matches the notebook's recorded kernel (<code>language_info.version = 3.13.18</code>), and every package in the stack, including heavy ones like <code>pyarrow</code> and <code>scipy</code>, has ready-made Windows wheels for it, so nothing has to be compiled. The other <code>.venv</code> in the outer folder uses Python 3.15, which is too new for a guaranteed match with the saved model.</p>
+<p><b>pandas 3.x</b> also matters slightly: the notebook's printed outputs (e.g. <code>str 11</code> in the dtype counts) come from pandas 3. The code also runs on pandas 2, where the same columns show as <code>object</code>.</p>
+</div>
+
+<!-- =============================================================== -->
+<h2 id="install">A5. Step-by-step installation (to rebuild from scratch)</h2>
+<p>Use these steps on a new machine or if <code>.venv</code> is ever deleted. All commands run in <b>PowerShell</b> from the project folder <code>TNR_Project\TNR_Project</code>.</p>
+
+<h3>Option 1: with <code>uv</code> (what was used here; fastest)</h3>
+<ol class="steps">
+<li><b>Install uv</b> (once per machine). uv is a fast Python package and version manager that can also download Python itself.
+<pre class="cmd">powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</pre>
+Already installed on this PC: <code>uv 0.13.12</code> in <code>%USERPROFILE%\.local\bin</code>.</li>
+<li><b>Create the virtual environment with Python 3.13</b>. uv downloads Python 3.13 automatically if it is missing.
+<pre class="cmd">uv venv --python 3.13 .venv</pre></li>
+<li><b>Install the packages</b>. To get exactly the versions tested here, use the lock file:
+<pre class="cmd">uv pip install --python .venv\Scripts\python.exe -r requirements-lock.txt</pre>
+or, to resolve fresh versions from the original requirements (scikit-learn still pinned):
+<pre class="cmd">uv pip install --python .venv\Scripts\python.exe -r requirements.txt "scikit-learn==1.9.1" ipykernel</pre>
+About 177 packages, roughly 300&nbsp;MB to download the first time (4 minutes here).</li>
+<li><b>Register the environment as a Jupyter kernel</b> so notebook front-ends can find it:
+<pre class="cmd">.\.venv\Scripts\python.exe -m ipykernel install --user --name tnr-py313 --display-name "TNR Project (Python 3.13)"</pre></li>
+</ol>
+
+<h3>Option 2: with the standard python.org installer + pip</h3>
+<ol class="steps">
+<li>Download and install <b>Python 3.13</b> from python.org (tick <i>Add python.exe to PATH</i>).</li>
+<li>Create and activate the environment:
+<pre class="cmd">py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip</pre></li>
+<li>Install the packages and register the kernel:
+<pre class="cmd">pip install -r requirements-lock.txt
+python -m ipykernel install --user --name tnr-py313 --display-name "TNR Project (Python 3.13)"</pre></li>
+</ol>
+<div class="callout warn"><b>PowerShell says "running scripts is disabled on this system"</b> when you run <code>Activate.ps1</code>? Run this once:
+<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>. Or skip activation and call <code>.\.venv\Scripts\python.exe</code> directly; it works the same way.</div>
+
+<!-- =============================================================== -->
+<h2 id="packages">A6. What each package is for</h2>
+<p>The 15 packages in <code>requirements.txt</code>; the other ~160 are their dependencies.</p>
+<table class="pkg">
+<thead><tr><th>Package (installed)</th><th>Used in the notebook for</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><code>pandas 3.1.2</code></td><td>Loading the CSV, every table, group-by rates, the train/test frames.</td><td>all cells</td></tr>
+<tr><td><code>numpy 2.5.5</code></td><td>Arrays, NaN handling, random seed, PSI maths.</td><td>all cells</td></tr>
+<tr><td><code>scikit-learn 1.9.1</code></td><td>Split, imputation, scaling, one-hot encoding, Pipeline, Logistic Regression, Random Forest, GridSearchCV, all metrics, learning curve, permutation importance.</td><td>&sect;3&ndash;6</td></tr>
+<tr><td><code>scipy 1.18.1</code></td><td>Numerical back-end that scikit-learn needs (installed automatically).</td><td>indirect</td></tr>
+<tr><td><code>matplotlib 3.11.2</code></td><td>Every figure; <code>src/evaluate.py</code> saves PNGs to <code>reports/figures</code>.</td><td>&sect;1.5&ndash;6</td></tr>
+<tr><td><code>seaborn 0.13.2</code></td><td>Statistical plots: histograms, count plots, the correlation heatmap.</td><td>&sect;1.5&ndash;2</td></tr>
+<tr><td><code>joblib 1.6.0</code></td><td>Saving and loading the versioned model file.</td><td>&sect;4.6, API, tests</td></tr>
+<tr><td><code>mlflow 3.18.0</code></td><td>Logging every grid-search run, metrics and artefacts; model registry.</td><td>&sect;4.2&ndash;4.6</td></tr>
+<tr><td><code>fastapi 0.165.1</code></td><td>The prediction web service (<code>app/api.py</code>) and its <code>TestClient</code>.</td><td>&sect;5.6, tests</td></tr>
+<tr><td><code>pydantic 2.14.4</code></td><td>Validates every API request field (types and ranges).</td><td>&sect;5.6</td></tr>
+<tr><td><code>httpx 0.29.0</code></td><td>HTTP client that FastAPI's <code>TestClient</code> runs on.</td><td>&sect;5.6, tests</td></tr>
+<tr><td><code>uvicorn 0.55.0</code></td><td>Web server to run the API for real (<code>uvicorn app.api:app</code>). Not needed inside the notebook.</td><td>outside notebook</td></tr>
+<tr><td><code>streamlit 1.68.0</code></td><td>The web front end <code>app/streamlit_app.py</code>. Not needed inside the notebook.</td><td>outside notebook</td></tr>
+<tr><td><code>requests 2.34.2</code></td><td>Streamlit app &rarr; API calls.</td><td>outside notebook</td></tr>
+<tr><td><code>pytest 9.2.0</code></td><td>Runs <code>tests/test_pipeline.py</code> (called from the notebook in &sect;4.5).</td><td>&sect;4.5</td></tr>
+<tr><td><code>jupyter 1.1.1</code> + <code>ipykernel 7.4.0</code></td><td>Runs the notebook itself (JupyterLab, classic Notebook, the kernel).</td><td>everywhere</td></tr>
+</tbody>
+</table>
+
+<!-- =============================================================== -->
+<h2 id="vscode">A7. Selecting the kernel in VS Code</h2>
+<ol class="steps">
+<li>Make sure the <b>Python</b> and <b>Jupyter</b> extensions (Microsoft) are installed.</li>
+<li>Open the notebook &rarr; top-right <b>Select Kernel</b>. If it shows <code>.venv (Python 3.15.x)</code>, that is the <i>outer</i> environment; it now has every package too, so you can keep it.</li>
+<li>Choose <b>Jupyter Kernel&hellip;</b> &rarr; <b>TNR Project (Python 3.13)</b>, or <b>Python Environments&hellip;</b> &rarr; the <code>.venv</code> whose path ends in <code>TNR_Project\TNR_Project\.venv</code>.</li>
+<li>Check: run <code>import sys, sklearn; print(sys.version, sklearn.__version__)</code>. You should see <code>3.13.18</code> and <code>1.9.1</code>.</li>
+</ol>
+<div class="callout">Tip: opening the inner folder <code>TNR_Project\TNR_Project</code> as the VS Code workspace (<i>File &rarr; Open Folder</i>) makes VS Code pick the correct <code>.venv</code> automatically.</div>
+
+<!-- =============================================================== -->
+<h2 id="verify">A8. Verifying the setup</h2>
+<pre class="cmd"><span class="c"># 1. versions</span>
+.\.venv\Scripts\python.exe -c "import sys,sklearn,pandas,mlflow,fastapi; print(sys.version.split()[0], sklearn.__version__, pandas.__version__, mlflow.__version__, fastapi.__version__)"
+<span class="c"># expected: 3.13.18 1.9.1 3.1.2 3.18.0 0.165.1</span>
+
+<span class="c"># 2. tests (load the saved model, call the API)</span>
+.\.venv\Scripts\python.exe -m pytest -q tests
+<span class="c"># expected: 6 passed</span>
+
+<span class="c"># 3. whole notebook, headless (writes an executed copy next to it; ~9 min)</span>
+.\.venv\Scripts\jupyter.exe nbconvert --to notebook --execute notebooks\01_TNR_pipeline.ipynb --ExecutePreprocessor.kernel_name=tnr-py313 --ExecutePreprocessor.timeout=3600 --output executed_check.ipynb</pre>
+<div class="callout ok"><b>Result of these checks here:</b> versions as expected; <code>6 passed</code>; notebook executed with exit code 0. The only messages left are the informational warnings listed under <a href="#trouble">Troubleshooting</a>.</div>
+
+<!-- =============================================================== -->
+<h2 id="trouble">A9. Troubleshooting</h2>
+<details open><summary><code>ModuleNotFoundError: No module named 'pandas'</code> (or sklearn, seaborn, mlflow…)</summary>
+<p>The notebook is running on a Python environment without the project packages. VS Code ignores the kernel saved in the notebook and uses the interpreter selected for the workspace, which here is the outer <code>TNR_Project\.venv</code>. That environment originally had only Jupyter; the packages have since been installed into it. If this error comes back:</p>
+<ol>
+<li>Restart the kernel (<b>Restart</b> in the notebook toolbar), then <b>Run All</b>.</li>
+<li>Check which Python the kernel uses: run <code>import sys; print(sys.executable)</code> and install into <i>that</i> environment:
+<pre class="cmd">uv pip install --python "&lt;path printed above&gt;" -r requirements-lock.txt</pre></li>
+<li>Or switch the kernel to <b>TNR Project (Python 3.13)</b> as in <a href="#vscode">A7</a>.</li>
+</ol></details>
+<details><summary><code>ModuleNotFoundError: No module named 'src'</code></summary>
+<p>Code cell 1 must run first: it adds the project root to <code>sys.path</code>. The notebook also has to stay inside <code>notebooks/</code> under the project root, because cell 1 works out the root from that folder name.</p></details>
+<details><summary><code>InconsistentVersionWarning</code> or an error when loading <code>tnr_model_v1.0.0.joblib</code></summary>
+<p>The installed scikit-learn is not 1.9.1. Re-run <code>uv pip install --python .venv\Scripts\python.exe "scikit-learn==1.9.1"</code>. Or retrain: running the whole notebook (or <code>python -m src.run_pipeline</code>) overwrites the model file with one built by your current version.</p></details>
+<details><summary>MLflow artifacts end up in <code>C:\home\claude\…</code>, or <code>mlflow ui</code> cannot show a run's files</summary>
+<p>The MLflow database still holds Linux paths. This was fixed for this project (see <a href="#fixes">A2</a>). It can come back if you replace <code>mlflow.db</code> with a copy made on another computer. Quick check:</p>
+<pre class="cmd">.\.venv\Scripts\python.exe -c "import sqlite3; print(sqlite3.connect('mlflow.db').execute('select artifact_location from experiments').fetchall())"</pre>
+<p>Every path should start with <code>file:C:/Users/…/TNR_Project/TNR_Project/mlruns</code>. The simplest clean alternative is to rename <code>mlflow.db</code> and the <code>mlruns</code> folder and run the notebook once: MLflow creates fresh ones with correct Windows paths (older runs then live only in the renamed copies).</p>
+<p>To browse the experiments: <code>.\.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db</code> &rarr; open http://127.0.0.1:5000.</p></details>
+<details><summary><code>ValueError: '…\data\raw\TNR_Data.csv' is not in the subpath of '…'</code> in code cell 2</summary>
+<p>The notebook was opened through a different spelling of the same folder (a short 8.3 name like <code>DELL74~1</code>, a mapped network drive or a shortcut). Cell 1 uses the current folder as given, while <code>config.py</code> uses the fully resolved path, so the two don't match. Open the project through its normal path (<i>File &rarr; Open Folder</i> &rarr; <code>Desktop\Msc\…\TNR_Project\TNR_Project</code>). If you have to work from such a path, change <code>Path.cwd()</code> to <code>Path.cwd().resolve()</code> in cell 1.</p></details>
+<details><summary><i>WARNING mlflow.utils.git_utils: Failed to import Git…</i> (three lines in code cell 18)</summary>
+<p>Harmless. MLflow tries to record the Git commit of the code, but Git is not installed or not on PATH. Install <a href="https://git-scm.com/download/win">Git for Windows</a> to remove the message.</p></details>
+<details><summary>Warnings in the output (not errors)</summary>
+<ul>
+<li><i>StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated</i>: harmless; comes from the newest Starlette.</li>
+<li><i>WARNING mlflow.sklearn: Saving scikit-learn models in the pickle or cloudpickle format…</i>: informational; cloudpickle is chosen deliberately because of the custom <code>FeatureBuilder</code> class.</li>
+<li><i>UserWarning: Hint: Inferred schema contains integer column(s)…</i>: informational MLflow hint.</li>
+<li><i>UserWarning: obj.round has no effect with datetime…</i> (cell 19): harmless; a date column is skipped by <code>.round()</code>.</li>
+</ul></details>
+<details><summary>Re-running the notebook changes files in the project</summary>
+<p>That is by design. A full run regenerates every figure in <code>reports/figures</code>, the CSVs in <code>reports/</code>, the model and metadata in <code>models/</code>, appends ~301 rows to <code>logs/predictions.csv</code>, and adds runs plus a new registered model version to MLflow. Results are identical each time because every seed is fixed; only timestamps, run ids and counts change.</p></details>
+<details><summary>It is slow</summary>
+<p>Measured on this PC: Logistic Regression tuning ~50&nbsp;s, Random Forest grid (40 forest fits) ~4&frac12;&nbsp;min, about 9 minutes for the whole notebook. The out-of-fold predictions, learning curve and permutation importance take most of the rest. Close other heavy programs; the forest uses every CPU core.</p></details>
+
+<!-- =============================================================== -->
+<h2 id="arch">B1. How the code is organised</h2>
+<p>The notebook is deliberately thin: the real logic lives in reusable modules in <code>src/</code>, which the notebook imports. The same code therefore runs in the notebook, the command-line pipeline (<code>python -m src.run_pipeline</code>), the tests and the deployed API.</p>
+<table>
+<thead><tr><th>Module (alias)</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td><code>src/config.py</code> (<code>config</code>)</td><td>Every path (built with <code>pathlib</code> relative to the project root), the random seed 42, the 80/20 split, 5 CV folds, column lists, dropped columns and reasons, business costs (&pound;2,500 missed incident / &pound;250 false alarm), monitoring thresholds.</td></tr>
+<tr><td><code>src/data.py</code> (<code>D</code>)</td><td>Load CSV + schema check, MD5 fingerprint, overview, quality report, cleaning (temperature fix), stratified split.</td></tr>
+<tr><td><code>src/features.py</code> (<code>F</code>)</td><td><code>FeatureBuilder</code> (5 engineered features), the preprocessing <code>ColumnTransformer</code>, and <code>build_pipeline()</code>.</td></tr>
+<tr><td><code>src/train.py</code> (<code>T</code>)</td><td>Candidate models and grids, GridSearchCV with the one-standard-error rule, MLflow logging, out-of-fold probabilities, saving and registering the model.</td></tr>
+<tr><td><code>src/evaluate.py</code> (<code>E</code>)</td><td>Metrics, cost-based threshold, every evaluation plot, permutation importance, per-group (fairness) metrics.</td></tr>
+<tr><td><code>src/monitor.py</code> (<code>M</code>)</td><td>PSI drift, batch monitoring with alerts, simulated drift, checks on the API prediction log.</td></tr>
+<tr><td><code>app/api.py</code></td><td>FastAPI service: <code>/health</code>, <code>/predict</code>, <code>/predict_batch</code>; logs every request.</td></tr>
+</tbody>
+</table>
+<p>The model pipeline that is tuned, tested and deployed:</p>
+<div class="flow"><span>raw row (26 inputs)</span><i>&rarr;</i><span><b>FeatureBuilder</b><br><small>temp fix + 5 new features</small></span><i>&rarr;</i><span><b>ColumnTransformer</b><br><small>num: median impute &rarr; scale<br>cat: mode impute &rarr; one-hot</small></span><i>&rarr;</i><span><b>Model</b><br><small>LogReg or RandomForest</small></span><i>&rarr;</i><span>P(incident) &ge; 0.28 ?</span></div>
+<div class="callout accent"><b>Why a single Pipeline matters (data leakage):</b> imputation medians, scaling statistics and category lists are <i>learned</i>. Inside a Pipeline they are learned only from the training part of each CV fold and of the final split, and then reused unchanged on validation, test and live API data.</div>
+
+<h2 id="walk">B2. Cell-by-cell walkthrough</h2>
+<p>Every code cell of the notebook, in order, under the notebook's own section headings. Code is reproduced exactly; the table under each cell explains the important lines.</p>
+<section class="nbsec" id="s0"><h3>Setup</h3>
+<article class="cell" id="cell-1">
+<header><span class="cellno">Code cell 1</span><h4>Setup: imports, project root and random seeds</h4></header>
+<div class="hl"><pre><span></span><span class="c1"># --- Setup: make the project root importable and fix all random seeds -------------</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="n">ROOT</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span> <span class="k">if</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"notebooks"</span> <span class="k">else</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">ROOT</span><span class="p">));</span> <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">ROOT</span><span class="p">)</span>
+<span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"MLFLOW_DISABLE_AGENT_HINT"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>
+<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">category</span><span class="o">=</span><span class="ne">FutureWarning</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="o">,</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span><span class="p">,</span> <span class="n">Image</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">40</span><span class="p">);</span> <span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"whitegrid"</span><span class="p">,</span> <span class="n">palette</span><span class="o">=</span><span class="s2">"deep"</span><span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">src</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">src</span><span class="w"> </span><span class="kn">import</span> <span class="n">data</span> <span class="k">as</span> <span class="n">D</span><span class="p">,</span> <span class="n">features</span> <span class="k">as</span> <span class="n">F</span><span class="p">,</span> <span class="n">train</span> <span class="k">as</span> <span class="n">T</span><span class="p">,</span> <span class="n">evaluate</span> <span class="k">as</span> <span class="n">E</span><span class="p">,</span> <span class="n">monitor</span> <span class="k">as</span> <span class="n">M</span>
+<span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">RANDOM_STATE</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Project root:"</span><span class="p">,</span> <span class="n">ROOT</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Prepares the session so the rest of the notebook can import the project's own modules from <code>src/</code> and find every file with relative paths, whichever folder Jupyter starts in.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>ROOT = Path.cwd().parent if Path.cwd().name == &quot;notebooks&quot; else Path.cwd()</code></td><td>Jupyter usually starts the kernel in the notebook's folder (<code>notebooks/</code>). If so, the project root is one level up; otherwise the current folder already is the root.</td></tr>
+<tr><td><code>sys.path.insert(0, str(ROOT)); os.chdir(ROOT)</code></td><td>Puts the project root first on Python's import path so <code>from src import ...</code> and <code>import app.api</code> work, then moves the working directory there so relative paths (MLflow's SQLite file, pytest) resolve.</td></tr>
+<tr><td><code>os.environ[&quot;MLFLOW_DISABLE_AGENT_HINT&quot;] = &quot;1&quot;</code></td><td>Silences an informational hint MLflow prints; purely cosmetic.</td></tr>
+<tr><td><code>warnings.filterwarnings(&quot;ignore&quot;, category=FutureWarning)</code></td><td>Hides library deprecation notices (FutureWarning) so outputs stay readable. Real errors are still shown.</td></tr>
+<tr><td><code>import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns</code></td><td>The scientific stack: arrays (NumPy), tables (pandas), plotting (Matplotlib + Seaborn's statistical plots).</td></tr>
+<tr><td><code>from IPython.display import display, Image</code></td><td><code>display()</code> renders a DataFrame as a table mid-cell; <code>Image()</code> shows the PNG files that <code>src/evaluate.py</code> saves.</td></tr>
+<tr><td><code>pd.set_option(...); sns.set_theme(...)</code></td><td>Show up to 40 columns and 200 characters per line; use Seaborn's white-grid theme for every chart.</td></tr>
+<tr><td><code>from src import data as D, features as F, train as T, evaluate as E, monitor as M</code></td><td>Imports the five project modules with one-letter aliases. <code>config</code> holds all paths and constants.</td></tr>
+<tr><td><code>np.random.seed(config.RANDOM_STATE)</code></td><td>Fixes NumPy's global random seed (42). Every scikit-learn object also receives <code>random_state=42</code> explicitly, so results are reproducible run after run.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>config.py (paths, constants)</code></div><div><span class="tag out">Expected output</span> Prints the detected project root, e.g. <code>...\TNR_Project\TNR_Project</code>.</div></div>
+<div class="note">Importing <code>src.evaluate</code> and <code>src.monitor</code> used to switch Matplotlib to the file-only "Agg" backend, which stopped every <code>plt.show()</code> chart in sections 1.5&ndash;3.3 from appearing. Both modules now keep Jupyter's inline backend (see <a href="#fixes">A2</a>).</div>
+</article>
+</section>
+<section class="nbsec" id="s1"><h3>1.2 Data ingestion (2 marks)</h3>
+<article class="cell" id="cell-2">
+<header><span class="cellno">Code cell 2</span><h4>Load the raw data and fingerprint it</h4></header>
+<div class="hl"><pre><span></span><span class="n">raw</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">load_data</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Loaded:"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">RAW_DATA_PATH</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">ROOT</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Data file MD5 (stored with the model for traceability):"</span><span class="p">,</span> <span class="n">D</span><span class="o">.</span><span class="n">file_md5</span><span class="p">())</span>
+</pre></div>
+
+<p class="what">Reads the CSV, checks that it has the expected columns, and computes an MD5 hash of the file. The hash is stored alongside the trained model, so the model can be traced back to the exact data that produced it.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>raw = D.load_data()</code></td><td><code>pd.read_csv(data/raw/TNR_Data.csv)</code>, then <code>validate_schema()</code>: if any of the 32 expected columns is missing it raises a clear <code>ValueError</code> naming them (the input-schema check).</td></tr>
+<tr><td><code>config.RAW_DATA_PATH.relative_to(ROOT)</code></td><td>Prints the path relative to the project root instead of the long absolute path.</td></tr>
+<tr><td><code>D.file_md5()</code></td><td>Reads the file in 1&nbsp;MB chunks through <code>hashlib.md5</code>. Same file &rArr; same hash; any edit to the data changes it.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>data.load_data</code>, <code>data.validate_schema</code>, <code>data.file_md5</code></div><div><span class="tag out">Expected output</span> <code>Data file MD5 ... 87674ea431899919bdedb6e6a8452f3a</code></div></div>
+</article>
+</section>
+<section class="nbsec" id="s2"><h3>1.3 Data overview: dimensions, data types and first 10 rows (2 marks)</h3>
+<article class="cell" id="cell-3">
+<header><span class="cellno">Code cell 3</span><h4>Dimensions and data types</h4></header>
+<div class="hl"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Dimensions: </span><span class="si">{</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> rows x </span><span class="si">{</span><span class="n">raw</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> columns"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">dtypes</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">display</span><span class="p">(</span><span class="n">D</span><span class="o">.</span><span class="n">data_overview</span><span class="p">(</span><span class="n">raw</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Answers "how big is the data and what kind of columns does it have?"</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>raw.shape</code></td><td>(rows, columns) = 99,998 &times; 32.</td></tr>
+<tr><td><code>raw.dtypes.value_counts()</code></td><td>How many columns of each type. With <b>pandas 3</b> text columns show as <code>str</code> (pandas 2 showed <code>object</code>).</td></tr>
+<tr><td><code>D.data_overview(raw)</code></td><td>One row per column: dtype, number of non-missing values, number of unique values, and an example value from the first row.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>data.data_overview</code></div><div><span class="tag out">Expected output</span> 99,998 rows &times; 32 columns; 16 float, 11 str, 4 int, 1 bool.</div></div>
+</article>
+<article class="cell" id="cell-4">
+<header><span class="cellno">Code cell 4</span><h4>First 10 rows</h4></header>
+<div class="hl"><pre><span></span><span class="n">display</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
+</pre></div>
+
+<p class="what"><code>raw.head(10)</code> shows the first ten records so you can see real values, units and formats.</p>
+<div class="meta"><div><span class="tag out">Expected output</span> A 10-row table.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s3"><h3>1.4 Data quality analysis: % missing, duplicates, inconsistencies (2 marks)</h3>
+<article class="cell" id="cell-5">
+<header><span class="cellno">Code cell 5</span><h4>Data-quality report</h4></header>
+<div class="hl"><pre><span></span><span class="n">q</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">quality_report</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">missing</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">*</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">missing</span><span class="p">[</span><span class="n">missing</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s2">"% missing"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Duplicate rows (ignoring the index column):"</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="s2">"n_duplicates"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Rows where temp is outside [temp_min, temp_max]:"</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="s2">"temp_inconsistent"</span><span class="p">],</span>
+      <span class="s2">"| highest such temp:"</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="s2">"temp_inconsistent_max"</span><span class="p">],</span> <span class="s2">"C"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Rows where bookings &gt; forecast:"</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="s2">"bookings_gt_forecast"</span><span class="p">],</span> <span class="s2">"(plausible - kept)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Constant columns:"</span><span class="p">,</span> <span class="n">q</span><span class="p">[</span><span class="s2">"constant_columns"</span><span class="p">])</span>
+
+<span class="c1"># Is missingness related to the target? (decides how to impute)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Incident rate when dwell_time missing:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">raw</span><span class="o">.</span><span class="n">dwell_time</span><span class="o">.</span><span class="n">isna</span><span class="p">(),</span> <span class="s2">"is_incident"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">3</span><span class="p">),</span>
+      <span class="s2">"| present:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">raw</span><span class="o">.</span><span class="n">dwell_time</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"is_incident"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Quantifies missing values, duplicates and logically impossible values, then checks whether missingness is related to the target. That last check decides whether simple imputation is safe.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>q = D.quality_report(raw)</code></td><td>Returns a dict: % missing per column, duplicate rows (ignoring the <code>Unnamed: 0</code> index column, which would otherwise make every row unique), rows where <code>temp</code> lies outside <code>[temp_min, temp_max]</code> (0.01&deg; tolerance for rounding), rows where bookings exceed forecast, and constant columns.</td></tr>
+<tr><td><code>(raw.isna().mean()*100)</code></td><td><code>isna()</code> gives True/False per cell; the mean of a boolean column is the fraction that are True, &times;100 gives %. Only columns with any missing values are shown.</td></tr>
+<tr><td><code>raw.loc[raw.dwell_time.isna(), &quot;is_incident&quot;].mean()</code></td><td>Incident rate among rows with missing <code>dwell_time</code> vs. rows where it is present. 13.9% vs 14.7% is nearly the same, so the gaps look random with respect to the target and median imputation will not bias the model.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>data.quality_report</code></div><div><span class="tag out">Expected output</span> 0 duplicates; 974 impossible temperatures (max 109&nbsp;&deg;C); <code>train_class</code> is constant; only <code>dwell_time</code> has gaps (7.9%).</div></div>
+</article>
+</section>
+<section class="nbsec" id="s4"><h3>1.5 Data cleaning: consistency fix (2 marks)</h3>
+<article class="cell" id="cell-6">
+<header><span class="cellno">Code cell 6</span><h4>Cleaning: repair impossible temperatures</h4></header>
+<div class="hl"><pre><span></span><span class="n">clean</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">clean_data</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">temp</span> <span class="o">&lt;</span> <span class="n">raw</span><span class="o">.</span><span class="n">temp_min</span> <span class="o">-</span> <span class="mf">0.01</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">temp</span> <span class="o">&gt;</span> <span class="n">raw</span><span class="o">.</span><span class="n">temp_max</span> <span class="o">+</span> <span class="mf">0.01</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"before_temp"</span><span class="p">:</span> <span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bad</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">],</span> <span class="s2">"temp_min"</span><span class="p">:</span> <span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bad</span><span class="p">,</span> <span class="s2">"temp_min"</span><span class="p">],</span>
+                      <span class="s2">"temp_max"</span><span class="p">:</span> <span class="n">raw</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bad</span><span class="p">,</span> <span class="s2">"temp_max"</span><span class="p">],</span> <span class="s2">"after_temp"</span><span class="p">:</span> <span class="n">clean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">bad</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">]})</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.4</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#c0392b"</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"temp BEFORE fix (max 109 C)"</span><span class="p">)</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">temp</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#2e8b57"</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">"temp AFTER fix (max </span><span class="si">{</span><span class="n">clean</span><span class="o">.</span><span class="n">temp</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> C)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"eda_temp_before_after.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Rows still inconsistent after cleaning:"</span><span class="p">,</span>
+      <span class="nb">int</span><span class="p">(((</span><span class="n">clean</span><span class="o">.</span><span class="n">temp</span> <span class="o">&lt;</span> <span class="n">clean</span><span class="o">.</span><span class="n">temp_min</span><span class="o">-</span><span class="mf">0.01</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">temp</span> <span class="o">&gt;</span> <span class="n">clean</span><span class="o">.</span><span class="n">temp_max</span><span class="o">+</span><span class="mf">0.01</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+</pre></div>
+
+<p class="what">Applies every cleaning rule that does not learn from the data (so it is safe to do before the train/test split), then shows the effect with before/after histograms.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>clean = D.clean_data(raw)</code></td><td>(1) <code>fix_temperature</code>: replace <code>temp</code> by the mid-point of <code>temp_min</code> and <code>temp_max</code> where it lies outside them; (2) strip stray spaces from text columns so <code>'KGX '</code> and <code>'KGX'</code> are one category; (3) drop exact duplicates; (4) convert the target from True/False to 1/0.</td></tr>
+<tr><td><code>bad = (raw.temp &lt; raw.temp_min - 0.01) | (raw.temp &gt; raw.temp_max + 0.01)</code></td><td>Boolean mask of the faulty rows, used to show a before/after table of five of them.</td></tr>
+<tr><td><code>sns.histplot(...); plt.savefig(config.FIGURES_DIR/&quot;eda_temp_before_after.png&quot;)</code></td><td>Two histograms side by side; the figure is also saved to <code>reports/figures/</code> for the report.</td></tr>
+<tr><td><code>print(&quot;Rows still inconsistent after cleaning:&quot;, ...)</code></td><td>A final assertion-style check: should print 0.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>data.clean_data</code>, <code>data.fix_temperature</code></div><div><span class="tag out">Expected output</span> Rows still inconsistent after cleaning: 0</div></div>
+</article>
+</section>
+<section class="nbsec" id="s5"><h3>2.1 Descriptive analysis: summary statistics (numeric and non-numeric)</h3>
+<article class="cell" id="cell-7">
+<header><span class="cellno">Code cell 7</span><h4>Summary statistics (numeric and text)</h4></header>
+<div class="hl"><pre><span></span><span class="n">num_cols</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">columns</span><span class="o">.</span><span class="n">drop</span><span class="p">([</span><span class="s2">"Unnamed: 0"</span><span class="p">,</span> <span class="s2">"is_incident"</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="n">num_cols</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">select_dtypes</span><span class="p">(</span><span class="n">exclude</span><span class="o">=</span><span class="s2">"number"</span><span class="p">)</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span><span class="o">.</span><span class="n">T</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Descriptive statistics for every numeric feature (count, mean, std, min, quartiles, max) and for every text feature (count, unique, most frequent value, its frequency).</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>clean.select_dtypes(&quot;number&quot;).columns.drop([&quot;Unnamed: 0&quot;, &quot;is_incident&quot;])</code></td><td>All numeric columns except the meaningless row index and the target.</td></tr>
+<tr><td><code>.describe().T.round(2)</code></td><td><code>.T</code> transposes so each feature is a row, which is easier to read with many columns.</td></tr>
+<tr><td><code>clean.select_dtypes(exclude=&quot;number&quot;).describe().T</code></td><td>The same for text columns: count / unique / top / freq.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> Two tables. <code>num_cols</code> is reused in the next cells.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s6"><h3>2.1 (cont.) Two meaningful visualisations of key features</h3>
+<article class="cell" id="cell-8">
+<header><span class="cellno">Code cell 8</span><h4>Two key-feature visualisations</h4></header>
+<div class="hl"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">histplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">clean</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">"on_train_bookings"</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"is_incident"</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">log_scale</span><span class="o">=</span><span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+             <span class="n">element</span><span class="o">=</span><span class="s2">"step"</span><span class="p">,</span> <span class="n">stat</span><span class="o">=</span><span class="s2">"density"</span><span class="p">,</span> <span class="n">common_norm</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Boarding bookings by outcome (log y)"</span><span class="p">)</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">location</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">countplot</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">clean</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"location"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">hue</span><span class="o">=</span><span class="s2">"is_incident"</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Events per station, split by outcome"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"eda_key_features.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+
+<p class="what">Shows how boarding passengers differ between incident and non-incident stops, and how many events each station contributes.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>sns.histplot(..., hue=&quot;is_incident&quot;, log_scale=(False, True), stat=&quot;density&quot;, common_norm=False)</code></td><td>Histogram of <code>on_train_bookings</code>, one outline per class. <code>common_norm=False</code> normalises each class separately so the shapes can be compared despite incidents being only 14.6% of rows; the log y-axis reveals the long right tail.</td></tr>
+<tr><td><code>sns.countplot(data=clean, y=&quot;location&quot;, order=order, hue=&quot;is_incident&quot;)</code></td><td>Bars of event counts per station, ordered from busiest to quietest, split by outcome.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> Saved as <code>reports/figures/eda_key_features.png</code>.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s7"><h3>2.2 Relationship exploration: correlation heatmap, trend plots and category comparisons</h3>
+<article class="cell" id="cell-9">
+<header><span class="cellno">Code cell 9</span><h4>Correlation heatmap</h4></header>
+<div class="hl"><pre><span></span><span class="n">corr</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">num_cols</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"is_incident"</span><span class="p">]]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"year"</span><span class="p">])</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">9</span><span class="p">))</span>
+<span class="n">sns</span><span class="o">.</span><span class="n">heatmap</span><span class="p">(</span><span class="n">corr</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"RdBu_r"</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">annot</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">fmt</span><span class="o">=</span><span class="s2">".2f"</span><span class="p">,</span> <span class="n">annot_kws</span><span class="o">=</span><span class="p">{</span><span class="s2">"size"</span><span class="p">:</span> <span class="mi">7</span><span class="p">})</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Correlation matrix (numeric features + target)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"eda_correlation_heatmap.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">corr</span><span class="p">[</span><span class="s2">"is_incident"</span><span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s2">"is_incident"</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="nb">abs</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Pearson correlation between every pair of numeric features and the target. It finds redundant features (|r| close to 1) and the strongest linear links to the target.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>clean[list(num_cols) + [&quot;is_incident&quot;]].drop(columns=[&quot;year&quot;]).corr()</code></td><td>Correlation matrix of numeric columns plus the 0/1 target. <code>year</code> is left out (it has only two values).</td></tr>
+<tr><td><code>sns.heatmap(corr, cmap=&quot;RdBu_r&quot;, center=0, annot=True, fmt=&quot;.2f&quot;)</code></td><td>Red = positive, blue = negative, white = 0; each cell is labelled with r to two decimals.</td></tr>
+<tr><td><code>corr[&quot;is_incident&quot;]...sort_values(key=abs, ascending=False).head(6)</code></td><td>The six features most correlated with the target, ranked by <i>absolute</i> value so strong negatives would also show.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> Top: <code>on_train_forecast 0.168, on_train_bookings 0.163, dwell_time 0.104</code>. All weak (|r| &lt; 0.2), which suggests the signal is non-linear.</div></div>
+</article>
+<article class="cell" id="cell-10">
+<header><span class="cellno">Code cell 10</span><h4>Trend and category plots</h4></header>
+<div class="hl"><pre><span></span><span class="n">month_order</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">MONTH_NUM</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"location_hour"</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Trend: incident rate by hour of day"</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">"incident rate"</span><span class="p">)</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"month"</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">month_order</span><span class="p">)</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#c46a12"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Trend: incident rate by month"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">""</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"location"</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#6b48b8"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"k"</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Category comparison: incident rate by station"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"eda_trends_categories.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+
+<p class="what">Incident rate by hour of day, by month and by station. The mean of a 0/1 column is the incident rate, so <code>groupby(...).is_incident.mean()</code> gives the rate per group.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>month_order = list(M.MONTH_NUM)</code></td><td><code>MONTH_NUM</code> maps January&rarr;1 ... December&rarr;12; listing its keys gives calendar order. Without it the months would plot alphabetically.</td></tr>
+<tr><td><code>clean.groupby(&quot;month&quot;).is_incident.mean().reindex(month_order)</code></td><td>Rate per month, re-ordered January to December.</td></tr>
+<tr><td><code>ax[2].axvline(clean.is_incident.mean(), ls=&quot;--&quot;)</code></td><td>Dashed line at the overall rate (14.6%) so above- and below-average stations stand out.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>monitor.MONTH_NUM</code></div><div><span class="tag out">Expected output</span> Saved as <code>eda_trends_categories.png</code>. LDS and YRK are far above average.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s8"><h3>2.3 Target variable analysis: class balance, bias and how the distribution affects model design</h3>
+<article class="cell" id="cell-11">
+<header><span class="cellno">Code cell 11</span><h4>Target analysis: class balance</h4></header>
+<div class="hl"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">({</span><span class="mi">0</span><span class="p">:</span> <span class="s2">"No incident"</span><span class="p">,</span> <span class="mi">1</span><span class="p">:</span> <span class="s2">"Incident"</span><span class="p">})</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="p">[</span><span class="s2">"#2f6fb3"</span><span class="p">,</span> <span class="s2">"#c0392b"</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Class balance"</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">patches</span><span class="p">:</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">p</span><span class="o">.</span><span class="n">get_height</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_x</span><span class="p">()</span><span class="o">+</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">get_height</span><span class="p">()))</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"location_part_of_day"</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#c46a12"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Incident rate by part of day"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"eda_target.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="n">rate</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incident rate </span><span class="si">{</span><span class="n">rate</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">  -&gt;  a model that always says 'no incident' scores </span><span class="si">{</span><span class="mi">1</span><span class="o">-</span><span class="n">rate</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> accuracy"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Incident rate by year:"</span><span class="p">,</span> <span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">())</span>
+</pre></div>
+
+<p class="what">Counts incidents vs non-incidents and shows why accuracy is a misleading metric here.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>clean.is_incident.value_counts().rename({0: &quot;No incident&quot;, 1: &quot;Incident&quot;})</code></td><td>Class counts with readable labels.</td></tr>
+<tr><td><code>for p in ax[0].patches: ax[0].annotate(...)</code></td><td>Writes the count on top of each bar.</td></tr>
+<tr><td><code>print(f&quot;... always says &#x27;no incident&#x27; scores {1-rate:.1%} accuracy&quot;)</code></td><td>The accuracy paradox: a useless model that never predicts an incident is 85.4% accurate.</td></tr>
+<tr><td><code>clean.groupby(&quot;year&quot;).is_incident.mean()</code></td><td>Rate per year (15.3% in 2023 vs 13.9% in 2024), an early hint of drift over time.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> Incident rate 14.6%; saved as <code>eda_target.png</code>.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s9"><h3>3. Feature engineering &amp; transformation</h3>
+<article class="cell" id="cell-12">
+<header><span class="cellno">Code cell 12</span><h4>Stratified 80/20 train/test split</h4></header>
+<div class="hl"><pre><span></span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">D</span><span class="o">.</span><span class="n">split_data</span><span class="p">(</span><span class="n">clean</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Train </span><span class="si">{</span><span class="n">X_train</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, incident rate </span><span class="si">{</span><span class="n">y_train</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Test  </span><span class="si">{</span><span class="n">X_test</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">, incident rate </span><span class="si">{</span><span class="n">y_test</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Separates an untouched test set <b>before</b> anything is learned from the data, so test results are honest.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>X_train, X_test, y_train, y_test = D.split_data(clean)</code></td><td>Inside: <code>train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)</code>. <code>stratify=y</code> keeps the 14.6% incident rate identical in both parts; the fixed seed makes the split repeatable.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>data.split_data</code></div><div><span class="tag out">Expected output</span> Train (79998, 31) and Test (20000, 31), both with incident rate 0.146.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s10"><h3>3.1 Missing-data handling</h3>
+<article class="cell" id="cell-13">
+<header><span class="cellno">Code cell 13</span><h4>Missing-data handling (median imputation)</h4></header>
+<div class="hl"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"dwell_time skewness:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">X_train</span><span class="o">.</span><span class="n">dwell_time</span><span class="o">.</span><span class="n">skew</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span>
+      <span class="s2">"| mean:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">X_train</span><span class="o">.</span><span class="n">dwell_time</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"| median:"</span><span class="p">,</span> <span class="n">X_train</span><span class="o">.</span><span class="n">dwell_time</span><span class="o">.</span><span class="n">median</span><span class="p">())</span>
+<span class="n">pre</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">build_preprocessor</span><span class="p">()</span>
+<span class="n">fb</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">FeatureBuilder</span><span class="p">()</span>
+<span class="n">Xt_before</span> <span class="o">=</span> <span class="n">fb</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
+<span class="n">pre</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">Xt_before</span><span class="p">)</span>
+<span class="n">Xt_after</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">pre</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">Xt_before</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="n">pre</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Missing values before preprocessing:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">Xt_before</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">NUMERIC_FEATURES</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+      <span class="s2">"| after:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">Xt_after</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Value used to fill dwell_time (median learned on TRAIN only):"</span><span class="p">,</span>
+      <span class="n">pre</span><span class="o">.</span><span class="n">named_transformers_</span><span class="p">[</span><span class="s2">"num"</span><span class="p">]</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"impute"</span><span class="p">]</span><span class="o">.</span><span class="n">statistics_</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</pre></div>
+
+<p class="what">Shows why the median is used to fill <code>dwell_time</code>, then runs the preprocessing steps by hand (outside the full pipeline) to prove that no missing values remain.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>X_train.dwell_time.skew()</code></td><td>Skewness 1.39, a long right tail. The mean (3.93) is pulled up by a few long dwells; the median (2.0) is more typical, so it is the better fill value.</td></tr>
+<tr><td><code>pre = F.build_preprocessor(); fb = F.FeatureBuilder()</code></td><td>Creates the two transformers used inside the model pipeline (explained in 3.2 / 3.3).</td></tr>
+<tr><td><code>Xt_before = fb.transform(X_train)</code></td><td>Adds the 5 engineered features (31 &rarr; 36 columns). FeatureBuilder learns nothing, so it needs no <code>fit</code>.</td></tr>
+<tr><td><code>pre.fit(Xt_before)</code></td><td>Learns the imputation values, scaling statistics and categories from the <b>training data only</b>, which avoids leakage.</td></tr>
+<tr><td><code>pd.DataFrame(pre.transform(Xt_before), columns=pre.get_feature_names_out())</code></td><td>Applies the transform; the output is a NumPy matrix, wrapped in a DataFrame with names like <code>num__dwell_time</code> and <code>cat__location_YRK</code>.</td></tr>
+<tr><td><code>pre.named_transformers_[&quot;num&quot;].named_steps[&quot;impute&quot;].statistics_[0]</code></td><td>Reaches into the fitted ColumnTransformer &rarr; numeric branch &rarr; imputer, and reads the value it learned for the first numeric column (<code>dwell_time</code>): 2.0.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>features.build_preprocessor</code>, <code>features.FeatureBuilder</code></div><div><span class="tag out">Expected output</span> Missing values before: 6346 | after: 0. Fill value 2.0.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s11"><h3>3.2 Feature encoding and scaling</h3>
+<article class="cell" id="cell-14">
+<header><span class="cellno">Code cell 14</span><h4>Encoding and scaling</h4></header>
+<div class="hl"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Columns before:"</span><span class="p">,</span> <span class="n">Xt_before</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"-&gt; model matrix after encoding:"</span><span class="p">,</span> <span class="n">Xt_after</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Xt_before</span><span class="p">[[</span><span class="s2">"location"</span><span class="p">,</span> <span class="s2">"weather_main"</span><span class="p">,</span> <span class="s2">"on_train_bookings"</span><span class="p">,</span> <span class="s2">"temp"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Xt_after</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">regex</span><span class="o">=</span><span class="s2">"num__on_train_bookings|num__temp$|cat__location_(LDS|YRK|DON)|cat__weather_main"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Infrequent categories grouped:"</span><span class="p">,</span> <span class="p">{</span><span class="n">c</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">CATEGORICAL_FEATURES</span><span class="p">,</span>
+      <span class="n">pre</span><span class="o">.</span><span class="n">named_transformers_</span><span class="p">[</span><span class="s2">"cat"</span><span class="p">]</span><span class="o">.</span><span class="n">named_steps</span><span class="p">[</span><span class="s2">"onehot"</span><span class="p">]</span><span class="o">.</span><span class="n">infrequent_categories_</span><span class="p">)</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">})</span>
+</pre></div>
+
+<p class="what">Shows the effect of one-hot encoding and standard scaling on a few columns.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>Xt_before.shape[1] ... Xt_after.shape[1]</code></td><td>36 input columns become 134 model columns, because each category level becomes its own 0/1 column.</td></tr>
+<tr><td><code>Xt_after.filter(regex=&quot;num__on_train_bookings|num__temp$|cat__location_(LDS|YRK|DON)|cat__weather_main&quot;)</code></td><td>Picks a readable handful of encoded columns with a regular expression. Scaled numbers now have mean 0 and standard deviation 1.</td></tr>
+<tr><td><code>pre.named_transformers_[&quot;cat&quot;].named_steps[&quot;onehot&quot;].infrequent_categories_</code></td><td>Levels seen fewer than 20 times (<code>min_frequency=20</code>) are merged into one "infrequent" column per feature, so rare levels do not become noisy columns of their own.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>features.build_preprocessor</code></div><div><span class="tag out">Expected output</span> Infrequent categories, e.g. <code>weather_main: ['Thunderstorm']</code>.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s12"><h3>3.3 Feature crossing: new features justified by domain insight</h3>
+<article class="cell" id="cell-15">
+<header><span class="cellno">Code cell 15</span><h4>Feature crossing: validating the new features</h4></header>
+<div class="hl"><pre><span></span><span class="n">eng</span> <span class="o">=</span> <span class="n">F</span><span class="o">.</span><span class="n">FeatureBuilder</span><span class="p">()</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">is_incident</span><span class="o">=</span><span class="n">y_train</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mf">3.6</span><span class="p">))</span>
+<span class="n">eng</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">qcut</span><span class="p">(</span><span class="n">eng</span><span class="o">.</span><span class="n">load_ratio</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">duplicates</span><span class="o">=</span><span class="s2">"drop"</span><span class="p">),</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Incident rate by load_ratio decile"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">""</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="n">eng</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">qcut</span><span class="p">(</span><span class="n">eng</span><span class="o">.</span><span class="n">passenger_flow</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">duplicates</span><span class="o">=</span><span class="s2">"drop"</span><span class="p">),</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#c46a12"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Incident rate by passenger_flow decile"</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">""</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
+<span class="n">eng</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"is_peak"</span><span class="p">,</span> <span class="s2">"bad_weather"</span><span class="p">])</span><span class="o">.</span><span class="n">is_incident</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">unstack</span><span class="p">()</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">"Incident rate: peak hour x bad weather"</span><span class="p">);</span> <span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">"x"</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">();</span> <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"fe_crossed_features.png"</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">120</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_auc_score</span>
+<span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"load_ratio"</span><span class="p">,</span> <span class="s2">"passenger_flow"</span><span class="p">,</span> <span class="s2">"feels_gap"</span><span class="p">,</span> <span class="s2">"bad_weather"</span><span class="p">,</span> <span class="s2">"is_peak"</span><span class="p">]</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">({</span><span class="n">c</span><span class="p">:</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">eng</span><span class="o">.</span><span class="n">is_incident</span><span class="p">,</span> <span class="n">eng</span><span class="p">[</span><span class="n">c</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">new</span><span class="p">},</span> <span class="n">name</span><span class="o">=</span><span class="s2">"single-feature ROC-AUC"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Builds the 5 domain features and checks that they carry signal: incident rate by decile, and each new feature's ROC-AUC on its own.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>eng = F.FeatureBuilder().transform(X_train).assign(is_incident=y_train.values)</code></td><td>Training data plus the engineered features, with the target attached for plotting.</td></tr>
+<tr><td><code>pd.qcut(eng.load_ratio, 10, duplicates=&quot;drop&quot;)</code></td><td>Splits the feature into 10 equal-sized groups (deciles). <code>duplicates="drop"</code> handles many identical values; <code>observed=True</code> skips empty groups.</td></tr>
+<tr><td><code>eng.groupby([&quot;is_peak&quot;, &quot;bad_weather&quot;]).is_incident.mean().unstack()</code></td><td>Incident rate for each peak &times; weather combination, reshaped into a small grid for a grouped bar chart.</td></tr>
+<tr><td><code>roc_auc_score(eng.is_incident, eng[c])</code></td><td>Uses the raw feature value as a score. 0.5 means no information; further from 0.5 (above or below) means more signal.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>features.FeatureBuilder</code></div><div><span class="tag out">Expected output</span> Saved as <code>fe_crossed_features.png</code> plus a table of single-feature ROC-AUCs.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s13"><h3>3.4 Feature selection: which features are kept or dropped, and why</h3>
+<article class="cell" id="cell-16">
+<header><span class="cellno">Code cell 16</span><h4>Feature selection</h4></header>
+<div class="hl"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">roc_auc_score</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"train_amplitude_record ROC-AUC vs target:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">roc_auc_score</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">is_incident</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">train_amplitude_record</span><span class="p">),</span> <span class="mi">3</span><span class="p">),</span>
+      <span class="s2">"| unique values:"</span><span class="p">,</span> <span class="n">raw</span><span class="o">.</span><span class="n">train_amplitude_record</span><span class="o">.</span><span class="n">nunique</span><span class="p">())</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="o">.</span><span class="n">from_dict</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">DROP_COLUMNS</span><span class="p">,</span> <span class="n">orient</span><span class="o">=</span><span class="s2">"index"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"reason dropped"</span><span class="p">]))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Kept numeric   :"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">NUMERIC_FEATURES</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Kept categorical:"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">CATEGORICAL_FEATURES</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Justifies each dropped column with evidence, then lists the columns the model actually uses.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>roc_auc_score(raw.is_incident, raw.train_amplitude_record)</code></td><td>0.50 (random) and unique for every row &rArr; pure noise, so it is dropped.</td></tr>
+<tr><td><code>pd.DataFrame.from_dict(config.DROP_COLUMNS, orient=&quot;index&quot;, ...)</code></td><td>Turns the <code>{column: reason}</code> dict in <code>config.py</code> into a table.</td></tr>
+<tr><td><code>config.NUMERIC_FEATURES / CATEGORICAL_FEATURES</code></td><td>The kept columns. The ColumnTransformer uses <code>remainder="drop"</code>, so anything not listed is removed inside the pipeline itself.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>config.DROP_COLUMNS</code>, <code>config.NUMERIC_FEATURES</code>, <code>config.CATEGORICAL_FEATURES</code></div><div><span class="tag out">Expected output</span> 17 numeric + 10 categorical features kept.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s14"><h3>4.1 The reproducible pipeline</h3>
+<article class="cell" id="cell-17">
+<header><span class="cellno">Code cell 17</span><h4>Display the reproducible pipeline</h4></header>
+<div class="hl"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_config</span><span class="p">;</span> <span class="n">set_config</span><span class="p">(</span><span class="n">display</span><span class="o">=</span><span class="s2">"diagram"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="n">F</span><span class="o">.</span><span class="n">build_pipeline</span><span class="p">(</span><span class="n">LogisticRegression</span><span class="p">())</span>
+</pre></div>
+
+<p class="what">Builds the full pipeline once with a placeholder Logistic Regression and shows it as an interactive diagram.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>set_config(display=&quot;diagram&quot;)</code></td><td>Makes scikit-learn render pipelines as clickable HTML diagrams in Jupyter.</td></tr>
+<tr><td><code>F.build_pipeline(LogisticRegression())</code></td><td><code>Pipeline([("features", FeatureBuilder()), ("preprocess", ColumnTransformer), ("model", ...)])</code>. Being the last expression in the cell, Jupyter displays it automatically. The same object type is used for CV, the test set and the API.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>features.build_pipeline</code></div><div><span class="tag out">Expected output</span> A diagram: FeatureBuilder &rarr; ColumnTransformer(num | cat) &rarr; LogisticRegression.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s15"><h3>4.2 Two candidate model families, and 4.4 hyper-parameter tuning (GridSearchCV)</h3>
+<article class="cell" id="cell-18">
+<header><span class="cellno">Code cell 18</span><h4>Hyper-parameter tuning with GridSearchCV + MLflow logging</h4></header>
+<div class="hl"><pre><span></span><span class="n">T</span><span class="o">.</span><span class="n">setup_mlflow</span><span class="p">()</span>
+<span class="n">searches</span><span class="p">,</span> <span class="n">tables</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">spec</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">candidate_models</span><span class="p">()</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"=== </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | search space: </span><span class="si">{</span><span class="n">spec</span><span class="p">[</span><span class="s1">'param_grid'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">searches</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">tables</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">tune_model</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"done in </span><span class="si">{</span><span class="n">searches</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">search_seconds</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">s | best params: </span><span class="si">{</span><span class="n">searches</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">best_params_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="n">tables</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">t</span><span class="p">[</span><span class="s2">"params"</span><span class="p">]</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"params"</span><span class="p">]</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'model__'</span><span class="p">,</span> <span class="s1">''</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">t</span><span class="p">[[</span><span class="s2">"params"</span><span class="p">,</span> <span class="s2">"mean_test_pr_auc"</span><span class="p">,</span> <span class="s2">"std_test_pr_auc"</span><span class="p">,</span> <span class="s2">"mean_test_roc_auc"</span><span class="p">,</span> <span class="s2">"mean_test_recall"</span><span class="p">,</span>
+               <span class="s2">"mean_test_f1"</span><span class="p">,</span> <span class="s2">"mean_train_pr_auc"</span><span class="p">,</span> <span class="s2">"mean_fit_time"</span><span class="p">,</span> <span class="s2">"selected"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+</pre></div>
+
+<p class="what"><b>The slowest cell (about 5&ndash;6 minutes on this PC: 45&nbsp;s for Logistic Regression, 270&nbsp;s for Random Forest).</b> For each model family it tries every combination in the grid with stratified 5-fold cross-validation, chooses a setting with the one-standard-error rule, and logs everything to MLflow.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>T.setup_mlflow()</code></td><td>Points MLflow at <code>sqlite:///.../mlflow.db</code> and selects the experiment <code>tnr-incident-prediction</code>. Artifacts (the CV-results CSVs, the model) go to <code>mlruns/1/&lt;run id&gt;/</code>.</td></tr>
+<tr><td><code>for name, spec in T.candidate_models().items():</code></td><td>Two families: Logistic Regression (grid C &isin; {0.01, 0.1, 1, 10} &times; class_weight &isin; {None, balanced} = 8 settings) and Random Forest (trees {150, 300} &times; depth {12, 24} &times; min leaf {2, 8} = 8 settings). 8 settings &times; 5 folds = 40 fits each.</td></tr>
+<tr><td><code>searches[name], tables[name] = T.tune_model(name, X_train, y_train)</code></td><td>Wraps the pipeline in <code>GridSearchCV(scoring=6 metrics, refit=one_std_rule, cv=StratifiedKFold(5, shuffle=True, random_state=42), return_train_score=True)</code>. Returns the fitted search (its <code>.best_estimator_</code> is the full pipeline refit on all training data) and a tidy results table.</td></tr>
+<tr><td><code>refit=one_std_rule</code></td><td>Rather than taking the single top mean PR-AUC, it takes the <i>simplest</i> setting whose PR-AUC is within one standard deviation of the best (bigger leaves, fewer and shallower trees, or a smaller C), because differences within fold-to-fold noise are not real.</td></tr>
+<tr><td><code>n_jobs=1 if name == &quot;random_forest&quot; else -1</code></td><td>The forest already uses all CPU cores for its trees (<code>n_jobs=-1</code>), so the grid runs sequentially to avoid nested parallelism. Logistic regression is single-threaded, so the grid itself runs in parallel.</td></tr>
+<tr><td><code>t[&quot;params&quot;].apply(lambda d: {k.replace(&#x27;model__&#x27;, &#x27;&#x27;): v ...})</code></td><td>Pipeline parameters are named <code>step__param</code> (e.g. <code>model__C</code>); the prefix is removed for display.</td></tr>
+<tr><td><code>display(t[[..., &quot;mean_train_pr_auc&quot;, ..., &quot;selected&quot;]])</code></td><td>Compare <code>mean_train_pr_auc</code> with <code>mean_test_pr_auc</code>: a large gap means over-fitting.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>train.setup_mlflow</code>, <code>train.candidate_models</code>, <code>train.tune_model</code>, <code>train.one_std_rule</code></div><div><span class="tag out">Expected output</span> LR best: C=0.1, class_weight=None. RF best: depth 24, min leaf 8, 150 trees, balanced_subsample. Writes <code>reports/cv_results_*.csv</code>.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s16"><h3>4.3 Experimental logging (MLflow)</h3>
+<article class="cell" id="cell-19">
+<header><span class="cellno">Code cell 19</span><h4>Inspect the MLflow experiment log</h4></header>
+<div class="hl"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">mlflow</span>
+<span class="n">runs</span> <span class="o">=</span> <span class="n">mlflow</span><span class="o">.</span><span class="n">search_runs</span><span class="p">(</span><span class="n">experiment_names</span><span class="o">=</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">MLFLOW_EXPERIMENT</span><span class="p">])</span>
+<span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"tags.mlflow.runName"</span><span class="p">,</span> <span class="s2">"params.model_family"</span><span class="p">,</span> <span class="s2">"metrics.best_cv_pr_auc"</span><span class="p">,</span>
+                    <span class="s2">"metrics.best_cv_roc_auc"</span><span class="p">,</span> <span class="s2">"metrics.search_seconds"</span><span class="p">,</span> <span class="s2">"start_time"</span><span class="p">]</span> <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">runs</span><span class="p">)</span><span class="si">}</span><span class="s2"> runs logged in experiment '</span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">MLFLOW_EXPERIMENT</span><span class="si">}</span><span class="s2">' (parents + one child per combination)"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">runs</span><span class="p">[</span><span class="n">runs</span><span class="p">[</span><span class="s2">"tags.mlflow.runName"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"gridsearch"</span><span class="p">)][</span><span class="n">cols</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Open the UI with:  mlflow ui --backend-store-uri sqlite:///mlflow.db"</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Queries MLflow to show that every run was recorded.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>mlflow.search_runs(experiment_names=[config.MLFLOW_EXPERIMENT])</code></td><td>Returns one DataFrame row per run (parent searches, one child per combination, and the final-model runs).</td></tr>
+<tr><td><code>cols = [c for c in [...] if c in runs]</code></td><td>Keeps only columns that exist, so the cell does not crash if a metric is absent.</td></tr>
+<tr><td><code>runs[runs[&quot;tags.mlflow.runName&quot;].str.endswith(&quot;gridsearch&quot;)]</code></td><td>Shows only the parent (one-per-model-family) runs.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> A run count (it grows each time the notebook is re-run) and a two-row table. The <i>UserWarning: obj.round has no effect with datetime</i> message is harmless.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s17"><h3>5.2 Cross-validation results (stratified 5-fold)</h3>
+<article class="cell" id="cell-20">
+<header><span class="cellno">Code cell 20</span><h4>Cross-validation summary</h4></header>
+<div class="hl"><pre><span></span><span class="n">cv_summary</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="n">n</span><span class="p">:</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="sa">f</span><span class="s1">'mean_test_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ± </span><span class="si">{</span><span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="sa">f</span><span class="s1">'std_test_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">SCORING</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">searches</span><span class="p">})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">display</span><span class="p">(</span><span class="n">cv_summary</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">For the selected setting of each model, shows every CV metric as <code>mean &plusmn; std</code> across the 5 folds.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>tables[n].iloc[0]</code></td><td>Row 0 is the selected setting (the table is sorted with <code>selected=True</code> first).</td></tr>
+<tr><td><code>for m in T.SCORING</code></td><td>PR-AUC, ROC-AUC, F1, recall, precision and balanced accuracy.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>train.SCORING</code></div><div><span class="tag out">Expected output</span> A 2-row table (LR, RF).</div></div>
+</article>
+</section>
+<section class="nbsec" id="s18"><h3>Decision threshold from business cost (no test data used)</h3>
+<article class="cell" id="cell-21">
+<header><span class="cellno">Code cell 21</span><h4>Choose the decision threshold from business cost</h4></header>
+<div class="hl"><pre><span></span><span class="n">thresholds</span><span class="p">,</span> <span class="n">curves</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">searches</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">oof</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">out_of_fold_proba</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">best_estimator_</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">curves</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">choose_threshold</span><span class="p">(</span><span class="n">y_train</span><span class="p">,</span> <span class="n">oof</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Cost-optimal thresholds:"</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Finds the probability cut-off that minimises expected cost (missed incident &pound;2,500, false alarm &pound;250) using <b>out-of-fold</b> training predictions, so the test set is never used to tune anything.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>oof = T.out_of_fold_proba(s.best_estimator_, X_train, y_train)</code></td><td><code>cross_val_predict(..., method="predict_proba")</code>: each training row is scored by a model that did not see it during training.</td></tr>
+<tr><td><code>E.choose_threshold(y_train, oof)</code></td><td>Tries thresholds 0.05 to 0.95 in steps of 0.01, computes cost = FN &times; 2500 + FP &times; 250 for each, and returns the cheapest plus the whole curve.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>train.out_of_fold_proba</code>, <code>evaluate.choose_threshold</code>, <code>evaluate.cost_curve</code></div><div><span class="tag out">Expected output</span> <code>{'logistic_regression': 0.09, 'random_forest': 0.28}</code>.</div></div>
+<div class="note"><b>Viva point:</b> for perfectly calibrated probabilities the cost-optimal threshold is C<sub>FP</sub>/(C<sub>FP</sub>+C<sub>FN</sub>) = 250/2750 &asymp; 0.09, exactly what Logistic Regression gets. The forest's <code>balanced_subsample</code> weighting pushes its probabilities upwards, so its best threshold is higher (0.28).</div>
+</article>
+</section>
+<section class="nbsec" id="s19"><h3>5.1 Metrics on the untouched test set</h3>
+<article class="cell" id="cell-22">
+<header><span class="cellno">Code cell 22</span><h4>Metrics on the untouched test set</h4></header>
+<div class="hl"><pre><span></span><span class="n">probas</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">best_estimator_</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">searches</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">probas</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">compute_metrics</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">])</span>
+    <span class="n">rows</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ 0.50"</span><span class="p">]</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">compute_metrics</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">rows</span><span class="p">[</span><span class="s2">"always 'no incident'"</span><span class="p">]</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">compute_metrics</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">y_test</span><span class="p">)),</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">test_table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+<span class="n">display</span><span class="p">(</span><span class="n">test_table</span><span class="p">[[</span><span class="s2">"roc_auc"</span><span class="p">,</span> <span class="s2">"pr_auc"</span><span class="p">,</span> <span class="s2">"accuracy"</span><span class="p">,</span> <span class="s2">"balanced_accuracy"</span><span class="p">,</span> <span class="s2">"precision"</span><span class="p">,</span> <span class="s2">"recall"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">,</span>
+                    <span class="s2">"brier"</span><span class="p">,</span> <span class="s2">"tp"</span><span class="p">,</span> <span class="s2">"fp"</span><span class="p">,</span> <span class="s2">"fn"</span><span class="p">,</span> <span class="s2">"tn"</span><span class="p">,</span> <span class="s2">"expected_cost_gbp"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">The first and only time the test set is used: each model is scored at its cost-optimal threshold and at the default 0.5, against a do-nothing baseline.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>s.best_estimator_.predict_proba(X_test)[:, 1]</code></td><td>Column 1 is the probability of class 1 (incident).</td></tr>
+<tr><td><code>E.compute_metrics(y_test, p, thresholds[n])</code></td><td>ROC-AUC, PR-AUC, accuracy, balanced accuracy, precision, recall, F1, Brier score, confusion counts and expected cost in &pound;.</td></tr>
+<tr><td><code>np.zeros(len(y_test))</code></td><td>The "always no incident" baseline: high accuracy, zero recall, very high cost.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>evaluate.compute_metrics</code></div><div><span class="tag out">Expected output</span> A 5-row metrics table.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s20"><h3>5.3 Result visualisations: ROC, precision-recall, confusion matrices, calibration, learning curve</h3>
+<article class="cell" id="cell-23">
+<header><span class="cellno">Code cell 23</span><h4>Result plots</h4></header>
+<div class="hl"><pre><span></span><span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="p">[</span><span class="n">E</span><span class="o">.</span><span class="n">plot_roc</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">),</span> <span class="n">E</span><span class="o">.</span><span class="n">plot_pr</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">),</span> <span class="n">E</span><span class="o">.</span><span class="n">plot_calibration</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">)]:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">480</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">probas</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">plot_confusion</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">E</span><span class="o">.</span><span class="n">LABELS</span><span class="p">[</span><span class="n">n</span><span class="p">],</span>
+                                                <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">"confusion_matrix_</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">.png"</span><span class="p">)),</span> <span class="n">width</span><span class="o">=</span><span class="mi">380</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">ROC curve, precision-recall curve, calibration curve and one confusion matrix per model. Each <code>E.plot_*</code> function saves a PNG and returns its path; <code>display(Image(...))</code> then shows it inline.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>E.plot_roc / E.plot_pr / E.plot_calibration</code></td><td>ROC: recall vs false-positive rate. PR: precision vs recall (more informative under imbalance; the dashed line is the 14.6% no-skill level). Calibration: do predicted probabilities match observed rates?</td></tr>
+<tr><td><code>E.plot_confusion(y_test, probas[n], thresholds[n], ...)</code></td><td>TP/FP/FN/TN counts at the chosen threshold.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>evaluate.plot_roc</code>, <code>evaluate.plot_pr</code>, <code>evaluate.plot_calibration</code>, <code>evaluate.plot_confusion</code></div><div><span class="tag out">Expected output</span> Five images, also saved in <code>reports/figures/</code>.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s21"><h3>5.4 Performance comparison and model selection</h3>
+<article class="cell" id="cell-24">
+<header><span class="cellno">Code cell 24</span><h4>Model comparison and selection</h4></header>
+<div class="hl"><pre><span></span><span class="n">chosen</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">searches</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"mean_test_pr_auc"</span><span class="p">])</span>
+<span class="n">model</span><span class="p">,</span> <span class="n">thr</span> <span class="o">=</span> <span class="n">searches</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">best_estimator_</span><span class="p">,</span> <span class="n">thresholds</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span>
+<span class="n">comp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="n">E</span><span class="o">.</span><span class="n">LABELS</span><span class="p">[</span><span class="n">n</span><span class="p">]:</span> <span class="p">{</span><span class="s2">"CV PR-AUC"</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"mean_test_pr_auc"</span><span class="p">],</span>
+                  <span class="s2">"Test PR-AUC"</span><span class="p">:</span> <span class="n">test_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"pr_auc"</span><span class="p">],</span>
+                  <span class="s2">"Test ROC-AUC"</span><span class="p">:</span> <span class="n">test_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"roc_auc"</span><span class="p">],</span>
+                  <span class="s2">"Recall @ chosen thr"</span><span class="p">:</span> <span class="n">test_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"recall"</span><span class="p">],</span>
+                  <span class="s2">"Precision @ chosen thr"</span><span class="p">:</span> <span class="n">test_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"precision"</span><span class="p">],</span>
+                  <span class="s2">"Expected cost (GBP)"</span><span class="p">:</span> <span class="n">test_table</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2"> @ </span><span class="si">{</span><span class="n">thresholds</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"expected_cost_gbp"</span><span class="p">],</span>
+                  <span class="s2">"Mean fit time (s)"</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"mean_fit_time"</span><span class="p">],</span>
+                  <span class="s2">"Train-CV gap (PR-AUC)"</span><span class="p">:</span> <span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"mean_train_pr_auc"</span><span class="p">]</span> <span class="o">-</span> <span class="n">tables</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"mean_test_pr_auc"</span><span class="p">]}</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">searches</span><span class="p">})</span>
+<span class="n">display</span><span class="p">(</span><span class="n">comp</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Selected for deployment: </span><span class="si">{</span><span class="n">E</span><span class="o">.</span><span class="n">LABELS</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="si">}</span><span class="s2"> (decided on CV PR-AUC, confirmed on test), threshold </span><span class="si">{</span><span class="n">thr</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+
+<p class="what">Chooses the deployed model by <b>cross-validated</b> PR-AUC, which avoids selecting on the test set, then shows a side-by-side comparison.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>chosen = max(searches, key=lambda n: tables[n].iloc[0][&quot;mean_test_pr_auc&quot;])</code></td><td>The family with the higher CV PR-AUC for its selected setting.</td></tr>
+<tr><td><code>model, thr = searches[chosen].best_estimator_, thresholds[chosen]</code></td><td>The fitted winning pipeline and its threshold, reused by every later cell.</td></tr>
+<tr><td><code>&quot;Train-CV gap (PR-AUC)&quot;</code></td><td>Training score minus CV score, an over-fitting indicator.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag out">Expected output</span> Selected for deployment: Random Forest, threshold 0.28.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s22"><h3>5.5 Interpreting the chosen model: learning curve, feature importance, cost trade-off</h3>
+<article class="cell" id="cell-25">
+<header><span class="cellno">Code cell 25</span><h4>Learning curve, feature importance, cost curve</h4></header>
+<div class="hl"><pre><span></span><span class="n">f</span><span class="p">,</span> <span class="n">lc</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">plot_learning_curve</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">E</span><span class="o">.</span><span class="n">LABELS</span><span class="p">[</span><span class="n">chosen</span><span class="p">]);</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">480</span><span class="p">));</span> <span class="n">display</span><span class="p">(</span><span class="n">lc</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">imp</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">feature_importance</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">plot_importance</span><span class="p">(</span><span class="n">imp</span><span class="p">)),</span> <span class="n">width</span><span class="o">=</span><span class="mi">520</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">plot_cost_curve</span><span class="p">(</span><span class="n">curves</span><span class="p">[</span><span class="n">chosen</span><span class="p">],</span> <span class="n">thr</span><span class="p">)),</span> <span class="n">width</span><span class="o">=</span><span class="mi">520</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Three diagnostics for the chosen model. <b>Second-slowest cell</b>, because the learning curve refits the forest 15 times.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>E.plot_learning_curve(model, X_train, y_train, ...)</code></td><td>3-fold CV at 5 training sizes (10% to 100%). If the CV curve is still rising, more data would help; a persistent gap above it means over-fitting.</td></tr>
+<tr><td><code>E.feature_importance(model, X_test, y_test)</code></td><td><b>Permutation importance</b>: shuffle one original column at a time (5 repeats) and measure how much test PR-AUC drops. It works on the raw columns because the pipeline does all transformations.</td></tr>
+<tr><td><code>E.plot_cost_curve(curves[chosen], thr)</code></td><td>Expected cost vs threshold, with the chosen value and the default 0.5 marked.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>evaluate.plot_learning_curve</code>, <code>evaluate.feature_importance</code>, <code>evaluate.plot_importance</code>, <code>evaluate.plot_cost_curve</code></div><div><span class="tag out">Expected output</span> Three figures and a learning-curve table.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s23"><h3>4.6 Versioning &amp; artefacts: save the chosen model with a version identifier</h3>
+<article class="cell" id="cell-26">
+<header><span class="cellno">Code cell 26</span><h4>Save a versioned model and register it in MLflow</h4></header>
+<div class="hl"><pre><span></span><span class="n">test_m</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">compute_metrics</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">[</span><span class="n">chosen</span><span class="p">],</span> <span class="n">thr</span><span class="p">)</span>
+<span class="n">meta</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"model_name"</span><span class="p">:</span> <span class="n">chosen</span><span class="p">,</span> <span class="s2">"threshold"</span><span class="p">:</span> <span class="n">thr</span><span class="p">,</span>
+        <span class="s2">"best_params"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"model__"</span><span class="p">,</span> <span class="s2">""</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">searches</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">best_params_</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+        <span class="s2">"cv_metrics"</span><span class="p">:</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"cv_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">_mean"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">tables</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="sa">f</span><span class="s2">"mean_test_</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">"</span><span class="p">])</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">T</span><span class="o">.</span><span class="n">SCORING</span><span class="p">},</span>
+        <span class="s2">"test_metrics"</span><span class="p">:</span> <span class="n">test_m</span><span class="p">,</span> <span class="s2">"data_file_md5"</span><span class="p">:</span> <span class="n">D</span><span class="o">.</span><span class="n">file_md5</span><span class="p">(),</span> <span class="s2">"train_rows"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">X_train</span><span class="p">),</span>
+        <span class="s2">"input_columns"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">MODEL_INPUT_COLUMNS</span><span class="p">,</span>
+        <span class="s2">"cost_assumptions"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"false_negative_gbp"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">COST_FALSE_NEGATIVE</span><span class="p">,</span> <span class="s2">"false_positive_gbp"</span><span class="p">:</span> <span class="n">config</span><span class="o">.</span><span class="n">COST_FALSE_POSITIVE</span><span class="p">}}</span>
+<span class="n">model_path</span><span class="p">,</span> <span class="n">meta_path</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">save_artefacts</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">meta</span><span class="p">)</span>
+<span class="n">run_id</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">register_in_mlflow</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_train</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">MODEL_INPUT_COLUMNS</span><span class="p">],</span>
+                              <span class="n">metrics</span><span class="o">=</span><span class="p">{</span><span class="sa">f</span><span class="s2">"test_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">test_m</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+                              <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">chosen</span><span class="p">,</span> <span class="s2">"threshold"</span><span class="p">:</span> <span class="n">thr</span><span class="p">,</span> <span class="o">**</span><span class="n">meta</span><span class="p">[</span><span class="s2">"best_params"</span><span class="p">]})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Saved:"</span><span class="p">,</span> <span class="n">model_path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">ROOT</span><span class="p">),</span> <span class="s2">"and"</span><span class="p">,</span> <span class="n">meta_path</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">ROOT</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Registered in MLflow model registry as"</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">REGISTERED_MODEL_NAME</span><span class="p">,</span> <span class="s2">"| run"</span><span class="p">,</span> <span class="n">run_id</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">meta</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"model_name"</span><span class="p">,</span> <span class="s2">"threshold"</span><span class="p">,</span> <span class="s2">"best_params"</span><span class="p">]},</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Persists the chosen pipeline with a version number and a metadata file, then registers it in the MLflow Model Registry.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>meta = {...}</code></td><td>Everything needed to audit the model later: name, threshold, best parameters, CV and test metrics, data MD5, training size, expected input columns and cost assumptions.</td></tr>
+<tr><td><code>T.save_artefacts(model, meta)</code></td><td><code>joblib.dump(model, models/tnr_model_v1.0.0.joblib, compress=3)</code>, plus <code>metadata_v1.0.0.json</code> (with timestamp, Python and scikit-learn versions) and a <code>models/LATEST</code> file that the API reads.</td></tr>
+<tr><td><code>T.register_in_mlflow(...)</code></td><td>Logs the model with <code>cloudpickle</code> (needed because of the custom <code>FeatureBuilder</code> class), with a 3-row input example, and registers it as <code>tnr-incident-model</code>. Each run creates a new registry version.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>train.save_artefacts</code>, <code>train.register_in_mlflow</code></div><div><span class="tag out">Expected output</span> Saved paths, the run id and the best parameters. The two MLflow <i>WARNING / UserWarning</i> messages (pickle safety, integer schema) are informational.</div></div>
+</article>
+</section>
+<section class="nbsec" id="s24"><h3>4.5 Tests (pytest): schema check, preprocessing assertion, prediction shape, API</h3>
+<article class="cell" id="cell-27">
+<header><span class="cellno">Code cell 27</span><h4>Run the automated tests</h4></header>
+<div class="hl"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span> <span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"pytest"</span><span class="p">,</span> <span class="s2">"-q"</span><span class="p">,</span> <span class="s2">"tests"</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="n">ROOT</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">stdout</span><span class="p">[</span><span class="o">-</span><span class="mi">1500</span><span class="p">:])</span>
+</pre></div>
+
+<p class="what">Runs <code>tests/test_pipeline.py</code> in a separate process and prints the summary.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>subprocess.run([sys.executable, &quot;-m&quot;, &quot;pytest&quot;, &quot;-q&quot;, &quot;tests&quot;], ...)</code></td><td><code>sys.executable</code> is the Python running this notebook, so the tests use the <b>same</b> environment.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>tests/test_pipeline.py (6 tests: schema, bad-schema rejection, temperature fix, preprocessing, prediction shape, API)</code></div><div><span class="tag out">Expected output</span> <code>6 passed</code></div></div>
+</article>
+</section>
+<section class="nbsec" id="s25"><h3>5.6 Deployment: FastAPI service (+ Streamlit front end)</h3>
+<article class="cell" id="cell-28">
+<header><span class="cellno">Code cell 28</span><h4>Deployment: call the FastAPI service in-process</h4></header>
+<div class="hl"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">fastapi.testclient</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestClient</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span><span class="o">,</span><span class="w"> </span><span class="nn">app.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">api</span><span class="p">;</span> <span class="n">importlib</span><span class="o">.</span><span class="n">reload</span><span class="p">(</span><span class="n">api</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">TestClient</span><span class="p">(</span><span class="n">api</span><span class="o">.</span><span class="n">app</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"GET /health -&gt;"</span><span class="p">,</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"/health"</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">())</span>
+<span class="n">example</span> <span class="o">=</span> <span class="n">X_test</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">MODEL_INPUT_COLUMNS</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">]]</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">example</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="p">(</span><span class="kc">None</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">example</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"POST /predict -&gt;"</span><span class="p">,</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">example</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">(),</span> <span class="s2">"| true label:"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">y_test</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+<span class="c1"># simulate a day of live traffic: 300 unseen test events through the batch endpoint</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">X_test</span><span class="p">[</span><span class="n">config</span><span class="o">.</span><span class="n">MODEL_INPUT_COLUMNS</span><span class="p">]</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">300</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">batch</span> <span class="o">=</span> <span class="n">batch</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(</span><span class="n">orient</span><span class="o">=</span><span class="s2">"records"</span><span class="p">)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s2">"/predict_batch"</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">batch</span><span class="p">)</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"POST /predict_batch -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">res</span><span class="p">)</span><span class="si">}</span><span class="s2"> predictions, </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">r</span><span class="p">[</span><span class="s1">'is_incident'</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">r</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">res</span><span class="p">])</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2"> flagged"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logged requests:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">PREDICTION_LOG</span><span class="p">)))</span>
+</pre></div>
+
+<p class="what">Starts the API inside the notebook with FastAPI's <code>TestClient</code> (real HTTP semantics, no server needed) and sends single and batch requests.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>importlib.reload(api)</code></td><td>The API loads the model when it is imported; reloading makes it pick up the model file saved two cells earlier.</td></tr>
+<tr><td><code>client.get(&quot;/health&quot;).json()</code></td><td>Service status, model name, version, threshold, training time.</td></tr>
+<tr><td><code>{k: (None if isinstance(v, float) and np.isnan(v) else v) ...}</code></td><td>JSON has no NaN, so missing values are sent as <code>null</code>; the pydantic schema allows <code>dwell_time</code> to be null.</td></tr>
+<tr><td><code>client.post(&quot;/predict_batch&quot;, json=batch)</code></td><td>300 random test rows as a list. Pydantic validates every field, for example <code>humidity</code> must be between 0 and 100.</td></tr>
+<tr><td><code>pd.read_csv(config.PREDICTION_LOG)</code></td><td>Every request is appended to <code>logs/predictions.csv</code>, the input for monitoring.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>app/api.py</code></div><div><span class="tag out">Expected output</span> Health JSON, one prediction, about 58% of 300 flagged, log row count (grows on every run).</div></div>
+</article>
+</section>
+<section class="nbsec" id="s26"><h3>5.7 Monitoring the deployed model</h3>
+<article class="cell" id="cell-29">
+<header><span class="cellno">Code cell 29</span><h4>Monitoring: drift and performance</h4></header>
+<div class="hl"><pre><span></span><span class="n">summary</span><span class="p">,</span> <span class="n">drifts</span> <span class="o">=</span> <span class="n">M</span><span class="o">.</span><span class="n">simulate_monitoring</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">meta_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">()))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">FIGURES_DIR</span><span class="o">/</span><span class="s2">"monitoring_dashboard.png"</span><span class="p">),</span> <span class="n">width</span><span class="o">=</span><span class="mi">900</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Top drifting features in the simulated-drift batch:"</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">drifts</span><span class="p">[</span><span class="s2">"simulated drift"</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Drift check on requests logged by the API:"</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">M</span><span class="o">.</span><span class="n">monitor_prediction_log</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">6</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Replays the test set as time-ordered half-year batches, then one deliberately shifted batch, and shows that the alerts fire.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>M.simulate_monitoring(X_train, X_test, y_test, model, meta)</code></td><td>For each batch: PSI drift on 12 features vs the training data, share flagged, recall and PR-AUC; an alert is raised if PSI &gt; 0.2 or recall drops more than 10 points below the test result. The synthetic batch adds +8&nbsp;&deg;C, &times;1.8 bookings and more rain.</td></tr>
+<tr><td><code>PSI = &Sigma; (cur% &minus; ref%) &middot; ln(cur% / ref%)</code></td><td>Population Stability Index over decile bins (numeric) or levels (categorical). Below 0.1 is stable, 0.1&ndash;0.2 worth watching, above 0.2 an alert.</td></tr>
+<tr><td><code>M.monitor_prediction_log(X_train)</code></td><td>The same drift check on what the API actually received.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>monitor.simulate_monitoring</code>, <code>monitor.monitor_batch</code>, <code>monitor.psi</code>, <code>monitor.drift_report</code>, <code>monitor.monitor_prediction_log</code></div><div><span class="tag out">Expected output</span> Batch summary table, <code>monitoring_dashboard.png</code>, top drifting features (ALERT on the simulated batch).</div></div>
+</article>
+</section>
+<section class="nbsec" id="s27"><h3>6. Bias &amp; fairness evidence (for the critical reflection)</h3>
+<article class="cell" id="cell-30">
+<header><span class="cellno">Code cell 30</span><h4>Bias and fairness by group</h4></header>
+<div class="hl"><pre><span></span><span class="k">for</span> <span class="n">col</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"location"</span><span class="p">,</span> <span class="s2">"location_part_of_day"</span><span class="p">]:</span>
+    <span class="n">gm</span> <span class="o">=</span> <span class="n">E</span><span class="o">.</span><span class="n">group_metrics</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">probas</span><span class="p">[</span><span class="n">chosen</span><span class="p">],</span> <span class="n">thr</span><span class="p">,</span> <span class="n">col</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">gm</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Image</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">E</span><span class="o">.</span><span class="n">plot_group_recall</span><span class="p">(</span><span class="n">gm</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">test_m</span><span class="p">[</span><span class="s2">"recall"</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"recall_by_</span><span class="si">{</span><span class="n">col</span><span class="si">}</span><span class="s2">.png"</span><span class="p">)),</span> <span class="n">width</span><span class="o">=</span><span class="mi">560</span><span class="p">))</span>
+</pre></div>
+
+<p class="what">Checks whether the model works equally well for every station and time of day.</p>
+<table class="lines"><thead><tr><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>E.group_metrics(X_test, y_test, probas[chosen], thr, col)</code></td><td>Per group: rows, share of data, actual incident rate, flagged rate, recall and precision.</td></tr>
+<tr><td><code>E.plot_group_recall(gm, col, test_m[&quot;recall&quot;], ...)</code></td><td>Recall per group with the overall recall as a dashed reference line.</td></tr>
+</tbody></table>
+<div class="meta"><div><span class="tag">Uses</span> <code>evaluate.group_metrics</code>, <code>evaluate.plot_group_recall</code></div><div><span class="tag out">Expected output</span> Two tables and two charts (by station, by part of day).</div></div>
+</article>
+<article class="cell" id="cell-31">
+<header><span class="cellno">Code cell 31</span><h4>Run summary</h4></header>
+<div class="hl"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Chosen model : </span><span class="si">{</span><span class="n">E</span><span class="o">.</span><span class="n">LABELS</span><span class="p">[</span><span class="n">chosen</span><span class="p">]</span><span class="si">}</span><span class="s2"> | threshold </span><span class="si">{</span><span class="n">thr</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | version </span><span class="si">{</span><span class="n">config</span><span class="o">.</span><span class="n">MODEL_VERSION</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">float</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">test_m</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</pre></div>
+
+<p class="what">Prints the chosen model, threshold, version and all test metrics rounded to 3 decimals: the headline numbers for the report.</p>
+<div class="meta"><div><span class="tag out">Expected output</span> Random Forest | threshold 0.28 | version 1.0.0, ROC-AUC 0.762, PR-AUC 0.39, recall 0.87.</div></div>
+</article>
+</section>
+
+<!-- =============================================================== -->
+<h2 id="lock">Appendix: exact package versions (178)</h2>
+<p>Contents of <code>requirements-lock.txt</code>, the tested environment.</p>
+<ul class="lock"><li><code>aiohappyeyeballs==2.7.1</code></li><li><code>aiohttp==3.14.5</code></li><li><code>aiosignal==1.4.0</code></li><li><code>alembic==1.20.1</code></li><li><code>altair==6.3.0</code></li><li><code>annotated-doc==0.0.7</code></li><li><code>annotated-types==0.8.0</code></li><li><code>anyio==4.16.0</code></li><li><code>argon2-cffi==25.1.0</code></li><li><code>argon2-cffi-bindings==26.2.0</code></li><li><code>arrow==1.4.0</code></li><li><code>asttokens==3.0.2</code></li><li><code>async-lru==2.4.0</code></li><li><code>attrs==26.1.0</code></li><li><code>babel==2.19.0</code></li><li><code>beautifulsoup4==4.15.0</code></li><li><code>bleach==6.4.0</code></li><li><code>blinker==1.9.0</code></li><li><code>cachetools==7.3.6</code></li><li><code>certifi==2026.11.20</code></li><li><code>cffi==2.1.1</code></li><li><code>charset-normalizer==3.5.3</code></li><li><code>click==8.5.1</code></li><li><code>cloudpickle==3.1.3</code></li><li><code>colorama==0.4.6</code></li><li><code>comm==0.2.3</code></li><li><code>contourpy==1.4.0</code></li><li><code>cryptography==50.0.2</code></li><li><code>cycler==0.12.1</code></li><li><code>databricks-sdk==0.172.0</code></li><li><code>debugpy==1.8.22</code></li><li><code>defusedxml==0.7.1</code></li><li><code>docker==7.2.0</code></li><li><code>executing==2.3.0</code></li><li><code>fastapi==0.165.1</code></li><li><code>fastjsonschema==2.22.3</code></li><li><code>flask==3.1.3</code></li><li><code>flask-cors==6.0.5</code></li><li><code>fonttools==4.69.1</code></li><li><code>fqdn==1.6.0</code></li><li><code>frozenlist==1.8.0</code></li><li><code>gitdb==4.0.12</code></li><li><code>gitpython==3.2.1</code></li><li><code>google-auth==2.63.3</code></li><li><code>graphene==3.4</code></li><li><code>graphql-core==3.2.14</code></li><li><code>graphql-relay==3.2.0</code></li><li><code>h11==0.16.0</code></li><li><code>httpcore==1.0.9</code></li><li><code>httpx==0.29.0</code></li><li><code>huey==3.5.4</code></li><li><code>idna==3.21</code></li><li><code>importlib-metadata==10.2.0</code></li><li><code>iniconfig==2.3.1</code></li><li><code>ipykernel==7.4.0</code></li><li><code>ipython==9.19.1</code></li><li><code>ipython-pygments-lexers==1.2.0</code></li><li><code>ipywidgets==8.1.9</code></li><li><code>isoduration==20.11.0</code></li><li><code>itsdangerous==2.2.0</code></li><li><code>jedi==0.20.1</code></li><li><code>jinja2==3.1.6</code></li><li><code>joblib==1.6.0</code></li><li><code>json5==0.17.3</code></li><li><code>jsonpointer==3.12</code></li><li><code>jsonschema==4.26.0</code></li><li><code>jsonschema-specifications==2025.9.1</code></li><li><code>jupyter==1.1.1</code></li><li><code>jupyter-builder==1.3.1</code></li><li><code>jupyter-client==8.10.0</code></li><li><code>jupyter-console==6.6.3</code></li><li><code>jupyter-core==5.9.1</code></li><li><code>jupyter-events==0.12.1</code></li><li><code>jupyter-lsp==2.3.1</code></li><li><code>jupyter-server==2.21.1</code></li><li><code>jupyter-server-terminals==0.5.4</code></li><li><code>jupyterlab==4.6.7</code></li><li><code>jupyterlab-pygments==0.3.0</code></li><li><code>jupyterlab-server==2.28.1</code></li><li><code>jupyterlab-widgets==3.0.17</code></li><li><code>kiwisolver==1.5.1</code></li><li><code>lark==1.3.1</code></li><li><code>lazy-importer==0.1.0</code></li><li><code>mako==1.4.3</code></li><li><code>markupsafe==3.0.4</code></li><li><code>matplotlib==3.11.2</code></li><li><code>matplotlib-inline==0.2.2</code></li><li><code>mistune==3.4.0</code></li><li><code>mlflow==3.18.0</code></li><li><code>mlflow-skinny==3.18.0</code></li><li><code>mlflow-tracing==3.18.0</code></li><li><code>multidict==7.2.1</code></li><li><code>narwhals==2.30.0</code></li><li><code>nbclient==0.11.0</code></li><li><code>nbconvert==7.17.2</code></li><li><code>nbformat==5.11.1</code></li><li><code>nest-asyncio2==1.7.4</code></li><li><code>notebook==7.6.5</code></li><li><code>notebook-shim==0.2.4</code></li><li><code>numpy==2.5.5</code></li><li><code>opentelemetry-api==1.45.3</code></li><li><code>opentelemetry-proto==1.45.3</code></li><li><code>opentelemetry-sdk==1.45.3</code></li><li><code>opentelemetry-semantic-conventions==0.66b3</code></li><li><code>packaging==26.4</code></li><li><code>pandas==3.1.2</code></li><li><code>pandocfilters==1.5.1</code></li><li><code>parso==0.8.7</code></li><li><code>pillow==13.0.0</code></li><li><code>pip==26.3</code></li><li><code>platformdirs==4.14.9</code></li><li><code>pluggy==1.7.0</code></li><li><code>prettytable==3.19.0</code></li><li><code>prometheus-client==0.26.0</code></li><li><code>prompt-toolkit==3.0.53</code></li><li><code>propcache==0.5.4</code></li><li><code>protobuf==7.36.2</code></li><li><code>psutil==7.2.2</code></li><li><code>pure-eval==0.2.4</code></li><li><code>pyarrow==26.0.1</code></li><li><code>pyasn1==0.6.5</code></li><li><code>pyasn1-modules==0.4.2</code></li><li><code>pycparser==3.12</code></li><li><code>pydantic==2.14.4</code></li><li><code>pydantic-core==2.50.5</code></li><li><code>pydeck==0.9.3</code></li><li><code>pygments==2.21.0</code></li><li><code>pyparsing==3.3.3</code></li><li><code>pytest==9.2.0</code></li><li><code>python-dateutil==4.0.0</code></li><li><code>python-dotenv==1.2.4</code></li><li><code>python-json-logger==4.2.0</code></li><li><code>python-multipart==0.0.34</code></li><li><code>pywin32==312</code></li><li><code>pywinpty==3.1.2</code></li><li><code>pyyaml==6.0.4</code></li><li><code>pyzmq==27.3.0</code></li><li><code>referencing==0.37.0</code></li><li><code>requests==2.34.2</code></li><li><code>rfc3339-validator==0.1.4</code></li><li><code>rfc3986-validator==0.1.1</code></li><li><code>rfc3987-syntax==1.1.0</code></li><li><code>rpds-py==2026.9.1</code></li><li><code>scikit-learn==1.9.1</code></li><li><code>scipy==1.18.1</code></li><li><code>seaborn==0.13.2</code></li><li><code>send2trash==2.2.0</code></li><li><code>six==1.17.0</code></li><li><code>skops==0.16.0</code></li><li><code>smmap==5.0.3</code></li><li><code>soupsieve==4.1.4</code></li><li><code>sqlalchemy==2.1.9</code></li><li><code>sqlparse==0.6.1</code></li><li><code>stack-data==0.6.3</code></li><li><code>starlette==1.10.0</code></li><li><code>streamlit==1.68.0</code></li><li><code>terminado==0.18.1</code></li><li><code>threadpoolctl==3.8.0</code></li><li><code>tinycss2==1.5.1</code></li><li><code>tornado==6.6.2</code></li><li><code>traitlets==5.16.1</code></li><li><code>typing-extensions==4.16.0</code></li><li><code>typing-inspection==0.4.5</code></li><li><code>tzdata==2026.6</code></li><li><code>uri-template==1.3.0</code></li><li><code>urllib3==2.8.0</code></li><li><code>uvicorn==0.55.0</code></li><li><code>waitress==3.0.2</code></li><li><code>watchdog==7.1.1</code></li><li><code>wcwidth==0.9.6</code></li><li><code>webcolors==25.10.0</code></li><li><code>webencodings==0.6.1</code></li><li><code>websocket-client==1.9.2</code></li><li><code>websockets==17.4</code></li><li><code>werkzeug==3.1.9</code></li><li><code>widgetsnbextension==4.0.16</code></li><li><code>yarl==1.25.1</code></li><li><code>zipp==4.1.2</code></li></ul>
+
+</main>
+</div>
+</body>
+</html>

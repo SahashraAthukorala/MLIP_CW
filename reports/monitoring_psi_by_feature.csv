@@ -1,0 +1,61 @@
+batch,,feature,psi,status
+2023-H1,0,humidity,0.1413,watch
+2023-H1,1,wind_speed,0.0982,stable
+2023-H1,2,temp,0.0885,stable
+2023-H1,3,weather_main,0.072,stable
+2023-H1,4,rain_1h,0.0087,stable
+2023-H1,5,train_route_id,0.0058,stable
+2023-H1,6,off_train_bookings,0.0044,stable
+2023-H1,7,location,0.0041,stable
+2023-H1,8,location_hour,0.004,stable
+2023-H1,9,location_part_of_day,0.0034,stable
+2023-H1,10,on_train_bookings,0.0029,stable
+2023-H1,11,dwell_time,0.001,stable
+2023-H2,0,humidity,0.0601,stable
+2023-H2,1,rain_1h,0.0201,stable
+2023-H2,2,temp,0.0177,stable
+2023-H2,3,weather_main,0.0135,stable
+2023-H2,4,wind_speed,0.01,stable
+2023-H2,5,off_train_bookings,0.0016,stable
+2023-H2,6,location_hour,0.0013,stable
+2023-H2,7,on_train_bookings,0.0013,stable
+2023-H2,8,location,0.0012,stable
+2023-H2,9,location_part_of_day,0.001,stable
+2023-H2,10,train_route_id,0.0009,stable
+2023-H2,11,dwell_time,0.0008,stable
+2024-H1,0,temp,0.2623,ALERT
+2024-H1,1,humidity,0.04,stable
+2024-H1,2,weather_main,0.0127,stable
+2024-H1,3,wind_speed,0.0088,stable
+2024-H1,4,off_train_bookings,0.0045,stable
+2024-H1,5,train_route_id,0.0044,stable
+2024-H1,6,rain_1h,0.0042,stable
+2024-H1,7,on_train_bookings,0.0027,stable
+2024-H1,8,location,0.0022,stable
+2024-H1,9,dwell_time,0.0006,stable
+2024-H1,10,location_hour,0.0005,stable
+2024-H1,11,location_part_of_day,0.0003,stable
+2024-H2,0,temp,1.0859,ALERT
+2024-H2,1,weather_main,0.1763,watch
+2024-H2,2,humidity,0.1494,watch
+2024-H2,3,rain_1h,0.0417,stable
+2024-H2,4,off_train_bookings,0.0107,stable
+2024-H2,5,wind_speed,0.0062,stable
+2024-H2,6,on_train_bookings,0.006,stable
+2024-H2,7,location,0.0034,stable
+2024-H2,8,location_part_of_day,0.0032,stable
+2024-H2,9,location_hour,0.0027,stable
+2024-H2,10,dwell_time,0.0018,stable
+2024-H2,11,train_route_id,0.0018,stable
+simulated drift,0,temp,5.6231,ALERT
+simulated drift,1,rain_1h,2.9545,ALERT
+simulated drift,2,weather_main,0.8206,ALERT
+simulated drift,3,humidity,0.1494,watch
+simulated drift,4,on_train_bookings,0.1447,watch
+simulated drift,5,off_train_bookings,0.0107,stable
+simulated drift,6,wind_speed,0.0062,stable
+simulated drift,7,location,0.0034,stable
+simulated drift,8,location_part_of_day,0.0032,stable
+simulated drift,9,location_hour,0.0027,stable
+simulated drift,10,dwell_time,0.0018,stable
+simulated drift,11,train_route_id,0.0018,stable
