@@ -173,8 +173,11 @@ def out_of_fold_proba(estimator, X_train, y_train) -> np.ndarray:
                              method="predict_proba", n_jobs=1)[:, 1]
 
 
-def save_artefacts(model, metadata: dict, version: str = config.MODEL_VERSION):
-    """Save the fitted pipeline and a metadata JSON, both tagged with the version."""
+def save_artefacts(model, metadata: dict, version: str = config.MODEL_VERSION,
+                   promote: bool = True):
+    """Save the fitted pipeline and a metadata JSON, both tagged with the version.
+    promote=True also makes it the live model (models/LATEST); notebook 02 saves every
+    candidate with promote=False and then promotes only the best via src.registry.promote."""
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     model_path = config.MODELS_DIR / f"tnr_model_v{version}.joblib"
     meta_path = config.MODELS_DIR / f"metadata_v{version}.json"
@@ -188,7 +191,8 @@ def save_artefacts(model, metadata: dict, version: str = config.MODEL_VERSION):
     joblib.dump(model, model_path, compress=3)  # compressed to keep the file small
     meta_path.write_text(json.dumps(metadata, indent=2, default=str))
     # Also keep a "latest" pointer the API reads by default
-    (config.MODELS_DIR / "LATEST").write_text(version)
+    if promote:
+        (config.MODELS_DIR / "LATEST").write_text(version)
     return model_path, meta_path
 
 

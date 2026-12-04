@@ -129,7 +129,8 @@ def main(verbose: bool = True) -> dict:
         "cost_assumptions": {"false_negative_gbp": config.COST_FALSE_NEGATIVE,
                              "false_positive_gbp": config.COST_FALSE_POSITIVE},
     }
-    model_path, meta_path = save_artefacts(model, meta)
+    # promote=False: this quick script rebuilds v1 only; the live model is chosen in notebook 02
+    model_path, meta_path = save_artefacts(model, meta, promote=False)
     run_id = register_in_mlflow(
         model, X_train[config.MODEL_INPUT_COLUMNS],
         metrics={f"test_{k}": float(v) for k, v in test_m.items()},

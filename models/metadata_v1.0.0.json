@@ -1,10 +1,12 @@
 {
   "model_version": "1.0.0",
-  "created_utc": "2026-12-04T14:14:40+00:00",
+  "created_utc": "2026-12-04T18:26:23+00:00",
   "python": "3.13.18",
   "sklearn": "1.9.1",
   "model_name": "random_forest",
+  "stage": "1 baseline",
   "threshold": 0.28,
+  "features": "FeatureBuilder (src/features.py)",
   "best_params": {
     "class_weight": "balanced_subsample",
     "max_depth": 24,
@@ -13,11 +15,8 @@
   },
   "cv_metrics": {
     "cv_pr_auc_mean": 0.3749153229496237,
-    "cv_roc_auc_mean": 0.7501388546273141,
-    "cv_f1_mean": 0.3849437882658682,
-    "cv_recall_mean": 0.40855431993156544,
-    "cv_precision_mean": 0.3640661840036302,
-    "cv_balanced_accuracy_mean": 0.6431641976634619
+    "cv_pr_auc_std": 0.004423401771931754,
+    "cv_roc_auc_mean": 0.7501388546273141
   },
   "test_metrics": {
     "roc_auc": 0.7617319543401901,
@@ -35,6 +34,7 @@
     "tn": 7870,
     "expected_cost_gbp": 3249500
   },
+  "selection_rule": "highest 5-fold CV PR-AUC; threshold = lowest expected cost on out-of-fold predictions",
   "data_file_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
   "train_rows": 79998,
   "input_columns": [

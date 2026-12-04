@@ -8,12 +8,16 @@ Covers coursework section 1 (problem formulation, data ingestion and preparation
     * quality_report()    -> % missing per feature, duplicates, inconsistencies
     * clean_data()        -> consistency fix for impossible temperatures + text tidy-up
     * split_data()        -> stratified 80/20 train/test split
+    * save_processed()    -> write the split to data/processed (hand-over to notebook 02)
+    * load_processed()    -> read it back, checking it came from the current raw file
 
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations
 
 import hashlib
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -129,3 +133,46 @@ def split_data(df: pd.DataFrame):
     return train_test_split(
         X, y, test_size=config.TEST_SIZE, stratify=y, random_state=config.RANDOM_STATE
     )
+
+
+# ---------------------------------------------------------------------------
+# Hand-over between notebooks: the prepared, split data
+# ---------------------------------------------------------------------------
+TRAIN_FILE = config.PROCESSED_DIR / "train.parquet"
+TEST_FILE = config.PROCESSED_DIR / "test.parquet"
+MANIFEST_FILE = config.PROCESSED_DIR / "manifest.json"
+
+
+def save_processed(X_train, X_test, y_train, y_test) -> dict:
+    """Save the cleaned train/test split (parquet keeps dtypes, NaNs and row order exactly)
+    plus a manifest recording where it came from, so later steps can verify it."""
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    X_train.assign(**{config.TARGET: y_train}).to_parquet(TRAIN_FILE)
+    X_test.assign(**{config.TARGET: y_test}).to_parquet(TEST_FILE)
+    manifest = {
+        "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "raw_file": config.RAW_DATA_PATH.relative_to(config.ROOT_DIR).as_posix(),
+        "raw_md5": file_md5(),
+        "cleaning": ["temperature consistency fix (mid-point of temp_min/temp_max)",
+                     "strip spaces from text", "drop exact duplicates", "target -> 0/1"],
+        "split": {"method": "stratified train_test_split", "test_size": config.TEST_SIZE,
+                  "random_state": config.RANDOM_STATE},
+        "rows": {"train": len(X_train), "test": len(X_test)},
+        "incident_rate": {"train": float(y_train.mean()), "test": float(y_test.mean())},
+        "columns": list(X_train.columns),
+    }
+    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2))
+    return manifest
+
+
+def load_processed(check_raw: bool = True):
+    """Return X_train, X_test, y_train, y_test as saved by notebook 01.
+    Raises if the raw CSV has changed since (re-run notebook 01 in that case)."""
+    if not MANIFEST_FILE.exists():
+        raise FileNotFoundError("No prepared data found - run notebooks/01_data_preparation.ipynb first.")
+    manifest = json.loads(MANIFEST_FILE.read_text())
+    if check_raw and manifest["raw_md5"] != file_md5():
+        raise ValueError("data/raw has changed since the split was saved - re-run notebook 01.")
+    train, test = pd.read_parquet(TRAIN_FILE), pd.read_parquet(TEST_FILE)
+    return (train.drop(columns=[config.TARGET]), test.drop(columns=[config.TARGET]),
+            train[config.TARGET], test[config.TARGET])

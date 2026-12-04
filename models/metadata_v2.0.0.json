@@ -1,10 +1,12 @@
 {
   "model_version": "2.0.0",
-  "created_utc": "2026-12-04T14:50:20+00:00",
+  "created_utc": "2026-12-04T18:26:25+00:00",
   "python": "3.13.18",
   "sklearn": "1.9.1",
   "model_name": "ensemble_rf_hgb",
+  "stage": "2 tuning",
   "threshold": 0.14,
+  "features": "FeatureBuilder (src/features.py)",
   "best_params": {
     "random_forest_v2": {
       "class_weight": "balanced_subsample",
@@ -45,25 +47,7 @@
     "tn": 7836,
     "expected_cost_gbp": 3180500
   },
-  "compared_with": {
-    "version": "1.0.0",
-    "test_metrics": {
-      "roc_auc": 0.7617319543401901,
-      "pr_auc": 0.38981381381541624,
-      "accuracy": 0.52065,
-      "balanced_accuracy": 0.6655605568331284,
-      "precision": 0.21640711428814569,
-      "recall": 0.8702943189596167,
-      "f1": 0.3466230491378723,
-      "brier": 0.14865742494867046,
-      "threshold": 0.28,
-      "tp": 2543,
-      "fp": 9208,
-      "fn": 379,
-      "tn": 7870,
-      "expected_cost_gbp": 3249500
-    }
-  },
+  "selection_rule": "highest 5-fold CV PR-AUC; threshold = lowest expected cost on out-of-fold predictions",
   "data_file_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
   "train_rows": 79998,
   "input_columns": [

@@ -1,0 +1,57 @@
+{
+  "created_utc": "2026-12-04T17:11:09+00:00",
+  "raw_file": "data/raw/TNR_Data.csv",
+  "raw_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
+  "cleaning": [
+    "temperature consistency fix (mid-point of temp_min/temp_max)",
+    "strip spaces from text",
+    "drop exact duplicates",
+    "target -> 0/1"
+  ],
+  "split": {
+    "method": "stratified train_test_split",
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "rows": {
+    "train": 79998,
+    "test": 20000
+  },
+  "incident_rate": {
+    "train": 0.1461286532163304,
+    "test": 0.1461
+  },
+  "columns": [
+    "Unnamed: 0",
+    "origin",
+    "dest",
+    "location",
+    "dwell_time",
+    "on_train_bookings",
+    "on_train_forecast",
+    "off_train_bookings",
+    "off_train_forecast",
+    "temp",
+    "feels_like",
+    "temp_min",
+    "temp_max",
+    "pressure",
+    "humidity",
+    "wind_speed",
+    "rain_1h",
+    "snow_1h",
+    "clouds_all",
+    "weather_main",
+    "year",
+    "month",
+    "day",
+    "location_hour",
+    "location_part_of_day",
+    "origin_part_of_day",
+    "dest_part_of_day",
+    "train_route_id",
+    "train_service",
+    "train_class",
+    "train_amplitude_record"
+  ]
+}
