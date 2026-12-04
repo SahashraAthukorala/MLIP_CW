@@ -1,6 +1,6 @@
 {
   "model_version": "3.0.0",
-  "created_utc": "2026-12-04T12:20:13+00:00",
+  "created_utc": "2026-12-04T14:58:05+00:00",
   "python": "3.13.18",
   "sklearn": "1.9.1",
   "model_name": "ensemble_v3",
@@ -70,7 +70,7 @@
       "precision": 0.21640711428814569,
       "recall": 0.8702943189596167,
       "f1": 0.3466230491378723,
-      "brier": 0.14865742494867043,
+      "brier": 0.14865742494867046,
       "threshold": 0.28,
       "tp": 2543,
       "fp": 9208,
@@ -111,7 +111,7 @@
     "WKF": 0.16,
     "YRK": 0.13
   },
-  "data_file_md5": "87674ea431899919bdedb6e6a8452f3a",
+  "data_file_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
   "train_rows": 79998,
   "input_columns": [
     "origin",

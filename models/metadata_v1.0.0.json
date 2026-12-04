@@ -1,7 +1,7 @@
 {
   "model_version": "1.0.0",
-  "created_utc": "2026-12-04T05:18:44+00:00",
-  "python": "3.15.2",
+  "created_utc": "2026-12-04T14:14:40+00:00",
+  "python": "3.13.18",
   "sklearn": "1.9.1",
   "model_name": "random_forest",
   "threshold": 0.28,
@@ -35,7 +35,7 @@
     "tn": 7870,
     "expected_cost_gbp": 3249500
   },
-  "data_file_md5": "87674ea431899919bdedb6e6a8452f3a",
+  "data_file_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
   "train_rows": 79998,
   "input_columns": [
     "origin",

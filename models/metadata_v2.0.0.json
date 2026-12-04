@@ -1,6 +1,6 @@
 {
   "model_version": "2.0.0",
-  "created_utc": "2026-12-04T11:08:36+00:00",
+  "created_utc": "2026-12-04T14:50:20+00:00",
   "python": "3.13.18",
   "sklearn": "1.9.1",
   "model_name": "ensemble_rf_hgb",
@@ -64,7 +64,7 @@
       "expected_cost_gbp": 3249500
     }
   },
-  "data_file_md5": "87674ea431899919bdedb6e6a8452f3a",
+  "data_file_md5": "bed377352d1ff0f2ea76c6afe6012f7c",
   "train_rows": 79998,
   "input_columns": [
     "origin",
