@@ -48,6 +48,10 @@ python -m src.monitor
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 
+**Google Colab:** see [docs/Colab_Guide.md](docs/Colab_Guide.md) (or open `docs/Colab_Guide.html` in a browser). The project goes in Google Drive,
+`colab_setup.py` copies it to the Colab machine and installs `requirements-colab.txt` (the same pinned
+versions without the Windows-only packages), and each notebook saves its results back to Drive.
+
 `python -m src.run_pipeline` is a quick script version of the stage-1 baseline (~10 min). It
 rebuilds v1.0.0 but does **not** change which model is live.
 
@@ -86,7 +90,9 @@ tests/test_pipeline.py       schema, cleaning, preprocessing, prediction-shape, 
 models/                      tnr_model_v<version>.joblib + metadata_v<version>.json, LATEST
 reports/                     CV tables, leaderboard, test comparison, fairness and monitoring CSVs
 reports/figures/             every plot used in the report (architecture.png = system diagram)
-docs/                        TNR_Architecture_and_Models.html (architecture, models, code, metrics) + coursework report (.docx)
+docs/                        TNR_Architecture_and_Models.html (architecture, models, code, metrics), coursework report (.docx), Colab_Guide.md / .html, Model_Versions_Explained.html (v1 vs v2 vs v3)
+colab_setup.py               Google Colab helper: copy project from Drive, install pinned libraries, save results back
+requirements-colab.txt       pinned versions for Colab/Linux (requirements-lock.txt also has Windows-only packages)
 mlflow.db, mlruns/           MLflow experiment tracking store and artefacts
 logs/predictions.csv         every API request (input to monitoring)
 ```

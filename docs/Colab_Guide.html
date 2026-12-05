@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running the TNR notebooks on Google Colab</title>
+<style>
+:root{--ink:#1f2933;--muted:#52606d;--line:#d9e2ec;--bg:#f7f9fb;--b:#2f6fb3;--g:#2e7d32;--o:#b26a00;--p:#7b3fa0;--r:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font:15.5px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+header{background:#13293d;color:#fff;padding:28px 40px}
+header h1{margin:0 0 6px;font-size:26px}header p{margin:0;color:#c9d6e3;max-width:900px}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:8px 40px;z-index:5;font-size:13.5px}
+nav a{color:var(--b);text-decoration:none;margin-right:16px;white-space:nowrap}
+main{max-width:1000px;margin:0 auto;padding:10px 40px 70px}
+h2{margin:44px 0 10px;padding-top:8px;border-top:3px solid var(--ink);font-size:22px}
+h2 .n{display:inline-block;background:var(--ink);color:#fff;border-radius:50%;width:30px;height:30px;text-align:center;line-height:30px;font-size:15px;margin-right:8px;vertical-align:2px}
+h3{margin:24px 0 6px;font-size:17px}
+code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13.5px}
+table{border-collapse:collapse;margin:10px 0 18px;font-size:14px;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+thead th{background:#eef2f6}
+.callout{border-left:4px solid var(--b);background:#f1f6fc;padding:12px 16px;margin:16px 0;border-radius:0 8px 8px 0}
+.warn{border-left-color:var(--o);background:#fff8ec}
+.ok{border-left-color:var(--g);background:#f1f8f1}
+.code{position:relative;margin:10px 0 16px}
+.code pre{margin:0;background:#1e2a36;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font:13.5px/1.5 Consolas,Menlo,monospace}
+.code .label{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.copy{position:absolute;right:8px;top:26px;background:#3b4b5c;color:#fff;border:0;border-radius:5px;padding:4px 10px;font-size:12px;cursor:pointer}
+.copy:hover{background:#56697d}.copy.done{background:var(--g)}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-bottom:1px solid #eef2f6}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--b);color:#fff;text-align:center;line-height:28px;font-weight:700;font-size:14px}
+.menu{font-weight:600;background:#eef2f6;border:1px solid var(--line);border-radius:4px;padding:0 6px;white-space:nowrap}
+kbd{background:#fff;border:1px solid #b8c4ce;border-bottom-width:2px;border-radius:4px;padding:0 6px;font:13px Consolas,monospace}
+.check li{list-style:none;margin-left:-20px}.check li::before{content:"✔ ";color:var(--g);font-weight:700}
+.time{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:12px;background:#eef2f6;color:var(--muted);margin-left:8px;vertical-align:3px}
+.time.long{background:#fdecea;color:var(--r);font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.box{border:1.5px solid var(--b);border-radius:8px;padding:8px 12px;background:#f4f8fd;font-size:13.5px}
+.box b{display:block}.arr{color:var(--muted);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>Running notebooks 01 → 02 → 03 from scratch on Google Colab</h1>
+<p>TNR train-delay incident prediction · 7DATA001W Coursework 1. This guide runs the whole pipeline on Google Colab,
+starting from the raw CSV, with no saved models or processed data. Run the notebooks in order: each one uses
+the files the previous one created.</p>
+</header>
+<nav><a href="#need">0 · What you need</a><a href="#drive">1 · Project in Drive</a><a href="#cells">2 · The two cells</a>
+<a href="#nb1">3 · Notebook 01</a><a href="#nb2">4 · Notebook 02</a><a href="#nb3">5 · Notebook 03</a>
+<a href="#back">6 · Results to laptop</a><a href="#trouble">7 · Troubleshooting</a></nav>
+<main>
+
+<table>
+<thead><tr><th>Notebook</th><th>What it does</th><th>Time on free Colab</th></tr></thead>
+<tbody>
+<tr><td><code>01_data_preparation.ipynb</code></td><td>cleaning, EDA, features, saves the train/test split</td><td>about 3 min (including installing libraries)</td></tr>
+<tr><td><code>02_model_training.ipynb</code></td><td>trains 8 candidates in 3 stages, saves v1–v3, promotes the best</td><td><b>about 2–4 hours</b> (estimate: 62 min on an 8-core laptop; free Colab has 2 CPU cores)</td></tr>
+<tr><td><code>03_production.ipynb</code></td><td>release gate, 6 tests, API calls, monitoring</td><td>about 3 min</td></tr>
+</tbody></table>
+
+<div class="callout"><b>How it works.</b> Colab gives each notebook its own temporary machine, so the project lives in
+Google Drive. The first cell of each notebook copies the project to the machine and installs the libraries. The
+last cell copies that notebook's results back to Drive, where the next notebook picks them up.
+<code>colab_setup.py</code> (in the project) does both.</div>
+<div class="flow">
+<div class="box"><b>Google Drive</b>My Drive / MLIP_CW</div><div class="arr">→ prepare() →</div>
+<div class="box"><b>Colab machine</b>/content/MLIP_CW · run the notebook</div><div class="arr">→ save() →</div>
+<div class="box"><b>Google Drive</b>results for the next notebook</div>
+</div>
+
+<!-- ============================================================ 0 -->
+<h2 id="need"><span class="n">0</span>What you need</h2>
+<ul>
+<li><b>A Google account</b> with about <b>500 MB free in Google Drive</b>.</li>
+<li><b>The project zip:</b> <code>MLIP_CW_colab.zip</code>, in the folder <i>above</i> the project
+(<code>...\Course work\MLIP_CW\MLIP_CW_colab.zip</code>, 15 MB). It contains the code, the raw data and the
+notebooks. It leaves out the virtual environment, git history, lecture files and all generated outputs
+(models, processed data, MLflow runs, logs), so everything is rebuilt from scratch.</li>
+<li><b>A browser</b> (Chrome or Edge). Keep the computer awake while notebook 02 runs.</li>
+</ul>
+<h3>What gets installed</h3>
+<table><tbody>
+<tr><th style="width:24%">On your laptop</th><td>Nothing.</td></tr>
+<tr><th>In Colab</th><td>The libraries in <code>requirements-colab.txt</code>, at the same versions as on your laptop:
+numpy 2.5.5, pandas 3.1.2, scikit-learn 1.9.1, scipy, pyarrow, matplotlib, seaborn, mlflow, fastapi, pydantic, httpx,
+uvicorn, pytest. Each Colab notebook runs on a fresh machine, so this install happens automatically at the start of
+every notebook (about 2 minutes).</td></tr>
+<tr><th>Why the versions are pinned</th><td>A model saved with one scikit-learn version may not load with another. With the
+same versions, models trained in Colab also work on your laptop, and the release gate in notebook 03 confirms the
+scikit-learn version matches.</td></tr>
+</tbody></table>
+
+<!-- ============================================================ 1 -->
+<h2 id="drive"><span class="n">1</span>Put the project in Google Drive <span class="time">once</span></h2>
+<ol class="steps">
+<li>Open <a href="https://drive.google.com">drive.google.com</a> → <span class="menu">My Drive</span> →
+<span class="menu">+ New</span> → <span class="menu">File upload</span> → choose <code>MLIP_CW_colab.zip</code>.</li>
+<li>Open <a href="https://colab.research.google.com">colab.research.google.com</a> → <span class="menu">New notebook</span>.
+This is a throwaway notebook, only for unzipping.</li>
+<li>Paste this into the first cell and press <kbd>Shift</kbd> + <kbd>Enter</kbd>:
+<div class="code"><div class="label">Throwaway notebook · unzip the project into Drive</div><button class="copy">Copy</button>
+<pre>from google.colab import drive
+drive.mount('/content/drive')
+!unzip -q -o /content/drive/MyDrive/MLIP_CW_colab.zip -d /content/drive/MyDrive/MLIP_CW
+!ls /content/drive/MyDrive/MLIP_CW</pre></div></li>
+<li>A pop-up asks <i>“Permit this notebook to access your Google Drive files?”</i>. Click
+<span class="menu">Connect to Google Drive</span>, choose your account and click <span class="menu">Allow</span>.</li>
+<li>The listing should show <code>app  colab_setup.py  data  docs  notebooks  reports  requirements-colab.txt  src  tests …</code>.
+Close the throwaway notebook. You can now delete the zip from Drive if you like.</li>
+</ol>
+<div class="callout warn">The project must end up at <b>My Drive / MLIP_CW</b>, with <code>src/</code>, <code>notebooks/</code> and
+<code>data/</code> directly inside it.</div>
+
+<!-- ============================================================ 2 -->
+<h2 id="cells"><span class="n">2</span>The two cells to add to each notebook</h2>
+<p>You add the same two cells to each of the three notebooks.</p>
+<div class="code"><div class="label">FIRST cell (at the very top)</div><button class="copy">Copy</button>
+<pre># Colab only: copy the project from Drive, install the pinned libraries, move into the project folder
+from google.colab import drive; drive.mount("/content/drive")
+import sys; sys.path.insert(0, "/content/drive/MyDrive/MLIP_CW")
+import colab_setup; colab_setup.prepare()</pre></div>
+<div class="code"><div class="label">LAST cell (at the very bottom)</div><button class="copy">Copy</button>
+<pre># Colab only: copy this notebook's results back to Google Drive for the next notebook
+colab_setup.save()</pre></div>
+<p><b>How to add them</b></p>
+<ul>
+<li><b>Top cell:</b> click once on the first cell of the notebook, then press <kbd>Ctrl</kbd> + <kbd>M</kbd>, then
+<kbd>A</kbd>. A new empty cell appears above it; paste the first cell into it.</li>
+<li><b>Bottom cell:</b> click once on the last cell, then press <kbd>Ctrl</kbd> + <kbd>M</kbd>, then <kbd>B</kbd>. A new
+empty cell appears below it; paste the last cell into it.</li>
+</ul>
+
+<!-- ============================================================ 3 -->
+<h2 id="nb1"><span class="n">3</span>Notebook 01: data preparation <span class="time">≈ 3 min</span></h2>
+<ol class="steps">
+<li>In Google Drive open <b>MLIP_CW → notebooks</b>. Right-click <code>01_data_preparation.ipynb</code> →
+<span class="menu">Open with</span> → <span class="menu">Google Colaboratory</span>.<br>
+<i>If Colaboratory is not in the list:</i> <span class="menu">Open with → Connect more apps</span>, search for
+“Colaboratory”, install it, and try again.<br>
+<i>If Colab says the notebook's kernel (<code>tnr-py313</code>) is not available:</i> choose <b>Python 3</b>.</li>
+<li><span class="menu">Runtime → Change runtime type</span> → Runtime type <b>Python 3</b>, Hardware accelerator
+<b>CPU</b> → <span class="menu">Save</span>. A GPU does not help, because scikit-learn runs on the CPU.</li>
+<li>Add the two cells from <a href="#cells">section 2</a>.</li>
+<li><span class="menu">Runtime → Run all</span>. Allow Google Drive access when asked.
+<ul>
+<li><b>First pass:</b> the first cell installs the libraries (about 2 minutes) and then restarts the session on
+purpose. Colab may say <i>“Your session crashed / restarted”</i>, which is expected. The rest of the notebook does not
+run on this pass.</li>
+<li><b>Second pass:</b> <span class="menu">Runtime → Run all</span> again. The first cell now takes a few seconds and
+the whole notebook runs.</li>
+</ul></li>
+<li><b>Check:</b>
+<ul class="check">
+<li>The first cell prints <code>Python 3.12…</code> or <code>3.13…</code>, then <code>numpy 2.5.5 | pandas 3.1.2 | scikit-learn 1.9.1</code>.</li>
+<li>The notebook prints <i>Dimensions: 99,998 rows x 32 columns</i>, <i>Rows still inconsistent after cleaning: 0</i> and
+<i>Reload check passed</i>.</li>
+<li>The last cell prints <code>saved to Drive: data/processed</code> and <code>saved to Drive: reports</code>.</li>
+</ul></li>
+<li><span class="menu">File → Save</span> (Colab saves the notebook, with its outputs, back to Drive).</li>
+</ol>
+
+<!-- ============================================================ 4 -->
+<h2 id="nb2"><span class="n">4</span>Notebook 02: model training <span class="time long">≈ 2–4 hours</span></h2>
+<ol class="steps">
+<li>Open <code>notebooks/02_model_training.ipynb</code> the same way, set <span class="menu">Runtime → Change runtime type → CPU</span>,
+and add the two cells.</li>
+<li><span class="menu">Runtime → Run all</span>. After the restart, <span class="menu">Runtime → Run all</span> again.</li>
+<li><b>While it runs:</b>
+<ul>
+<li>Keep the browser tab open and the computer awake. Set the laptop's sleep setting to <i>Never</i> while plugged in.</li>
+<li>Check the tab now and then. Free Colab can disconnect long-running sessions that look idle, and stops any
+session after about 12 hours.</li>
+<li>Progress is visible cell by cell, for example <i>random_forest_v2: 4 settings x 5 folds in …</i> and
+<i>hist_gradient_boosting: 8 settings …</i>.</li>
+<li>If the session disconnects part-way, reconnect and <b>Run all</b> again. It starts over from the beginning, because
+results are only copied to Drive by the last cell.</li>
+</ul></li>
+<li><b>Check the main results.</b> They should match the laptop run, apart from possible tiny differences in the 4th
+decimal on a different CPU:
+<table>
+<thead><tr><th>Check</th><th>Expected</th></tr></thead>
+<tbody>
+<tr><td>Leaderboard (section 6), best candidate</td><td><code>ensemble_v3</code>, CV PR-AUC ≈ 0.4021</td></tr>
+<tr><td>Test PR-AUC of v3.0.0</td><td>≈ 0.4210</td></tr>
+<tr><td>Promotion message</td><td><code>models/LATEST: None -&gt; 3.0.0</code> (<i>None</i> because no model existed before this run)</td></tr>
+<tr><td>Saving</td><td><code>saved models/tnr_model_v1.0.0.joblib … reload check passed</code> (and v2.0.0, v3.0.0)</td></tr>
+<tr><td>Last cell</td><td><code>saved to Drive: models</code>, <code>mlruns</code>, <code>mlflow.db</code>, <code>reports</code></td></tr>
+</tbody></table></li>
+<li><span class="menu">File → Save</span>.</li>
+</ol>
+<div class="callout">If Colab keeps disconnecting: Colab Pro allows longer sessions, or train on the laptop (about 1 hour)
+and use Colab only for notebooks 01 and 03.</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="nb3"><span class="n">5</span>Notebook 03: production checks <span class="time">≈ 3 min</span></h2>
+<ol class="steps">
+<li>Open <code>notebooks/03_production.ipynb</code>, set the runtime to <b>CPU</b>, add the two cells, then
+<span class="menu">Run all</span>, and after the restart <span class="menu">Run all</span> again.</li>
+<li><b>Check:</b>
+<ul class="check">
+<li><b>Release gate:</b> all five checks are <code>True</code>, followed by <i>Release gate passed.</i></li>
+<li><b>Tests:</b> <code>6 passed</code>.</li>
+<li><b>API:</b> <code>GET /health -&gt; {… 'model_version': '3.0.0', 'threshold': 0.14 …}</code>, a <code>/predict</code> result,
+300 batch predictions, and <code>POST /predict with humidity=150 -&gt; 422</code>.</li>
+<li><b>Monitoring:</b> a table with five batches, the dashboard image, and drift alerts on the 2024 and simulated batches.</li>
+</ul></li>
+<li><span class="menu">File → Save</span>.</li>
+</ol>
+<div class="callout ok">The API is tested inside the notebook (FastAPI's <code>TestClient</code> behaves like a real HTTP call),
+so you do not need to start a server in Colab. For the viva, run the API and the Streamlit app on your laptop
+(README, steps 4–5).</div>
+
+<!-- ============================================================ 6 -->
+<h2 id="back"><span class="n">6</span>Getting the results back to your laptop <span class="time">optional</span></h2>
+<p>Everything is in <b>My Drive / MLIP_CW</b>:</p>
+<ul>
+<li><b>Executed notebooks:</b> <code>notebooks/</code>. Right-click → <span class="menu">Download</span>, or in Colab
+<span class="menu">File → Download → Download .ipynb</span>.</li>
+<li><b>Models:</b> <code>models/</code> (<code>tnr_model_v1.0.0.joblib</code>, <code>v2.0.0</code>, <code>v3.0.0</code>,
+metadata files and <code>LATEST</code>).</li>
+<li><b>Tables and figures:</b> <code>reports/</code>. <b>Experiment log:</b> <code>mlflow.db</code> and <code>mlruns/</code>.</li>
+</ul>
+<p>Because the library versions are the same, the models load on your laptop. Before copying anything over your local
+project, keep a backup of it.</p>
+<div class="callout warn"><b>Before submitting:</b> the Drive copies of the notebooks now contain the two Colab cells.
+Either delete those two cells before downloading, or submit the notebooks from your laptop. The two cells only work in Colab.</div>
+
+<!-- ============================================================ 7 -->
+<h2 id="trouble"><span class="n">7</span>Troubleshooting</h2>
+<table>
+<thead><tr><th style="width:38%">Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><code>FileNotFoundError: Project not found at /content/drive/MyDrive/MLIP_CW</code></td><td>The folder is in the wrong
+place or has a different name. It must be <b>My Drive / MLIP_CW</b>, with <code>src/</code> directly inside.</td></tr>
+<tr><td><code>RuntimeError: Python 3.11 is too old</code></td><td>Colab's image is older than expected. Run
+<code>!python --version</code> in a new cell. The pinned versions need Python 3.12 or newer. As a fallback, replace
+<code>requirements-colab.txt</code> with <code>requirements.txt</code> (unpinned). The notebooks then still run in Colab,
+but models trained there may not load on your laptop.</td></tr>
+<tr><td>A red pip message about <i>dependency conflicts</i> (for example <code>google-colab requires pandas==…</code>)</td><td>Safe to
+ignore. It concerns Colab's own preinstalled packages, which these notebooks do not use.</td></tr>
+<tr><td><i>“Your session crashed”</i> after the first cell</td><td>Expected the first time: the cell restarts the session after
+installing. Choose <span class="menu">Runtime → Run all</span> again.</td></tr>
+<tr><td><code>ModuleNotFoundError: No module named 'src'</code></td><td>The first cell did not run on this pass. Choose
+<span class="menu">Runtime → Run all</span> (not <i>Run after</i>).</td></tr>
+<tr><td>Notebook 02 says the processed data or manifest is missing</td><td>Notebook 01's last cell (<code>colab_setup.save()</code>)
+did not run. Re-run notebook 01 to the end.</td></tr>
+<tr><td>Notebook 03 cannot find <code>models/LATEST</code></td><td>Notebook 02 did not finish, or its last cell did not run.</td></tr>
+<tr><td>The Drive pop-up does not appear</td><td>Allow pop-ups for colab.research.google.com, then run the first cell again.</td></tr>
+<tr><td>The session disconnected during notebook 02</td><td>Reconnect and <b>Run all</b> again. Colab Pro allows longer
+sessions, or train on the laptop (about 1 hour) and use Colab only for notebooks 01 and 03.</td></tr>
+</tbody></table>
+</main>
+<script>
+document.querySelectorAll(".copy").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var text = btn.parentElement.querySelector("pre").innerText;
+    var done = function () { btn.textContent = "Copied"; btn.classList.add("done");
+      setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); }
+    else { var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      document.execCommand("copy"); document.body.removeChild(t); done(); }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Google Colab / Linux install list.
+# Same versions as requirements-lock.txt (which also contains Windows-only packages),
+# so models trained in Colab load on the laptop and vice versa (the release gate in
+# notebook 03 checks that the scikit-learn version matches).
+#   pip install -r requirements-colab.txt
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+pyarrow==26.0.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+mlflow==3.18.0
+fastapi==0.165.1
+starlette==1.10.0
+pydantic==2.14.4
+httpx==0.29.0
+uvicorn==0.55.0
+requests>=2.31
+pytest==9.2.0
