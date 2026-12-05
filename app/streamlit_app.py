@@ -6,6 +6,8 @@ Start the API first, then in a second terminal:
 The page sends the form to the FastAPI /predict endpoint and shows the result.
 If the API is not running, it falls back to loading the model file directly.
 
+Coursework question: Q5.6 deployment as a web app (front end for the API).
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations

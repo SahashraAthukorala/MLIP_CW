@@ -10,6 +10,9 @@ Steps: load -> quality report -> clean -> split -> tune 2 models (GridSearchCV +
 
 All numbers are written to reports/results.json so the report can quote them.
 
+Coursework questions: Q4.1 (the whole stage-1 pipeline from one command), running
+Q1.2-Q1.5, Q4.2-Q4.4, Q4.6, Q5.1-Q5.4, Q5.7 and Q6.1 (each step below is tagged).
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations
@@ -37,13 +40,13 @@ def main(verbose: bool = True) -> dict:
         d.mkdir(parents=True, exist_ok=True)
     results: dict = {}
 
-    # 1. Ingest + quality ---------------------------------------------------
+    # 1. Ingest + quality (CW Q1.2, Q1.4) --------
     raw = load_data()
     results["raw_shape"] = list(raw.shape)
     results["quality"] = quality_report(raw)
     log(f"[1] Loaded {raw.shape[0]:,} rows x {raw.shape[1]} cols | quality: {results['quality']}")
 
-    # 2. Clean + split -----------------------------------------------------------
+    # 2. Clean + split (CW Q1.5) --------
     df = clean_data(raw)
     X_train, X_test, y_train, y_test = split_data(df)
     results["split"] = {"train_rows": len(X_train), "test_rows": len(X_test),
@@ -51,7 +54,7 @@ def main(verbose: bool = True) -> dict:
                         "test_incident_rate": float(y_test.mean())}
     log(f"[2] Train {len(X_train):,} / test {len(X_test):,} rows")
 
-    # 3. Tune both model families -----------------------------------------------
+    # 3. Tune both model families (CW Q4.2, Q4.3, Q4.4) --------
     setup_mlflow()
     searches, cv_tables = {}, {}
     for name in ("logistic_regression", "random_forest"):
@@ -69,7 +72,7 @@ def main(verbose: bool = True) -> dict:
         log(f"[3] {name}: best {s.best_params_} CV PR-AUC {best['mean_test_pr_auc']:.3f}"
             f" ({s.search_seconds:.0f}s)")
 
-    # 4. Threshold from out-of-fold predictions (no test data used) ---------------
+    # 4. Threshold from out-of-fold predictions (no test data used) (CW Q5.2, Q5.5) --------
     thresholds, curves = {}, {}
     for name, s in searches.items():
         oof = out_of_fold_proba(s.best_estimator_, X_train, y_train)
@@ -77,7 +80,7 @@ def main(verbose: bool = True) -> dict:
     results["thresholds"] = thresholds
     log(f"[4] Cost-optimal thresholds: {thresholds}")
 
-    # 5. Test-set evaluation --------------------------------------------------------
+    # 5. Test-set evaluation (CW Q5.1) --------
     probas = {n: s.best_estimator_.predict_proba(X_test)[:, 1] for n, s in searches.items()}
     results["test"] = {n: {"at_chosen_threshold": ev.compute_metrics(y_test, p, thresholds[n]),
                            "at_0.5": ev.compute_metrics(y_test, p, 0.5)}
@@ -86,14 +89,14 @@ def main(verbose: bool = True) -> dict:
     results["baseline_majority"] = ev.compute_metrics(y_test, np.full(len(y_test), prior), 0.5)
     results["baseline_flag_all_cost"] = int((y_test == 0).sum() * config.COST_FALSE_POSITIVE)
 
-    # 6. Pick the model on CV PR-AUC (decided BEFORE looking at test) -----------------
+    # 6. Pick the model on CV PR-AUC (decided BEFORE looking at test) (CW Q5.4) --------
     chosen = max(searches, key=lambda n: results["cv"][n]["cv_pr_auc_mean"])
     results["chosen_model"] = chosen
     model, thr = searches[chosen].best_estimator_, thresholds[chosen]
     log(f"[6] Chosen: {chosen} (threshold {thr:.2f}) test: "
         f"{ {k: round(v, 3) for k, v in results['test'][chosen]['at_chosen_threshold'].items() if isinstance(v, float)} }")
 
-    # 7. Plots ----------------------------------------------------------------------
+    # 7. Plots (CW Q5.3) --------
     ev.plot_roc(y_test, probas)
     ev.plot_pr(y_test, probas)
     ev.plot_calibration(y_test, probas)
@@ -108,7 +111,7 @@ def main(verbose: bool = True) -> dict:
     results["feature_importance"] = imp.round(4).to_dict(orient="records")
     log("[7] Figures saved to reports/figures")
 
-    # 8. Fairness / bias by group -------------------------------------------------------
+    # 8. Fairness / bias by group (CW Q6.1) --------
     overall_recall = results["test"][chosen]["at_chosen_threshold"]["recall"]
     results["fairness"] = {}
     for col in ("location", "location_part_of_day"):
@@ -117,7 +120,7 @@ def main(verbose: bool = True) -> dict:
         ev.plot_group_recall(gm, col, overall_recall, f"recall_by_{col}.png")
         results["fairness"][col] = gm.round(4).to_dict(orient="records")
 
-    # 9. Save versioned artefacts + register in MLflow -------------------------------------
+    # 9. Save versioned artefacts + register in MLflow (CW Q4.6, Q4.3) --------
     test_m = results["test"][chosen]["at_chosen_threshold"]
     meta = {
         "model_name": chosen, "threshold": thr,
@@ -139,7 +142,7 @@ def main(verbose: bool = True) -> dict:
                             "mlflow_final_run": run_id}
     log(f"[9] Saved {model_path.name} + {meta_path.name}; registered in MLflow")
 
-    # 10. Monitoring simulation --------------------------------------------------------------
+    # 10. Monitoring simulation (CW Q5.7) --------
     with open(meta_path) as f:
         meta_loaded = json.load(f)
     summary, _ = simulate_monitoring(X_train, X_test, y_test, model, meta_loaded)

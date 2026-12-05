@@ -1,12 +1,13 @@
 """
 evaluate.py - Metrics, threshold selection, result plots and fairness checks.
 
-Covers coursework section 5 (evaluation) and part of section 6 (bias / fairness):
-    * compute_metrics()      -> ROC-AUC, PR-AUC, precision, recall, F1, ... at a threshold
-    * choose_threshold()     -> threshold that minimises expected business cost
-    * plot_* functions       -> ROC, precision-recall, confusion matrix, learning curve,
-                                calibration curve, threshold-cost curve, feature importance
-    * group_metrics()        -> performance per station / time of day (fairness check)
+Covers coursework task 5 (evaluation) and part of task 6 (bias / fairness):
+    * Q5.1 compute_metrics()   -> ROC-AUC, PR-AUC, precision, recall, F1, ... at a threshold
+    * Q5.5 choose_threshold()  -> threshold that minimises expected business cost
+    * Q5.3 plot_* functions    -> ROC, precision-recall, confusion matrix, learning curve,
+                                  calibration curve, threshold-cost curve
+    * Q5.5 feature_importance()-> permutation importance (interpretation)
+    * Q6.1 group_metrics()     -> performance per station / time of day (fairness check)
 
 Every plot is saved to reports/figures so it can go straight into the PDF report.
 
@@ -48,7 +49,7 @@ def _save(fig, name: str):
 
 
 # ---------------------------------------------------------------------------
-# Metrics & threshold
+# CW Q5.1 · Metrics  and  CW Q5.5 · cost-based decision threshold
 # ---------------------------------------------------------------------------
 def compute_metrics(y_true, proba, threshold: float = 0.5) -> dict:
     pred = (proba >= threshold).astype(int)
@@ -92,7 +93,7 @@ def choose_threshold(y_true, proba) -> tuple[float, pd.DataFrame]:
 
 
 # ---------------------------------------------------------------------------
-# Plots
+# CW Q5.3 · Visualise results
 # ---------------------------------------------------------------------------
 def plot_roc(y_true, probas: dict, name="roc_curve.png"):
     fig, ax = plt.subplots(figsize=(6, 5))
@@ -173,6 +174,7 @@ def plot_cost_curve(curve: pd.DataFrame, chosen: float, name="threshold_cost_cur
     return _save(fig, name)
 
 
+# CW Q5.5 · Interpretation: permutation feature importance
 def feature_importance(pipeline, X, y, n_repeats=5, top=15) -> pd.DataFrame:
     """Permutation importance on the ORIGINAL columns (drop in PR-AUC when shuffled)."""
     r = permutation_importance(pipeline, X, y, scoring="average_precision",
@@ -193,7 +195,7 @@ def plot_importance(imp: pd.DataFrame, name="feature_importance.png"):
 
 
 # ---------------------------------------------------------------------------
-# Fairness / bias
+# CW Q6.1 · Bias / fairness: performance per group
 # ---------------------------------------------------------------------------
 def group_metrics(X, y_true, proba, threshold, group_col: str) -> pd.DataFrame:
     """Per-group performance: does the model work equally well for every station / time?"""

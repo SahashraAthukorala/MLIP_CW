@@ -1,12 +1,12 @@
 """
 train.py - Model development, hyper-parameter tuning, experiment logging, versioning.
 
-Covers coursework section 4 (model development, experimentation & reproducible pipeline):
-    * two model families: Logistic Regression and Random Forest
-    * systematic tuning with GridSearchCV inside stratified 5-fold cross-validation
-    * every grid combination logged to MLflow as a child run (experiment tracking)
-    * out-of-fold predictions used to choose a cost-based decision threshold
-    * saving versioned artefacts (joblib + metadata JSON) and registering in MLflow
+Covers coursework task 4 (model development, experimentation & reproducible pipeline):
+    * Q4.2 two model families: Logistic Regression and Random Forest
+    * Q4.4 systematic tuning with GridSearchCV inside Q5.2 stratified 5-fold cross-validation
+    * Q4.3 every grid combination logged to MLflow as a child run (experiment tracking)
+    * Q5.5 out-of-fold predictions used to choose a cost-based decision threshold
+    * Q4.6 saving versioned artefacts (joblib + metadata JSON) and registering in MLflow
 
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
@@ -29,6 +29,7 @@ from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_pre
 from src import config
 from src.features import build_pipeline
 
+# CW Q5.1 · Appropriate evaluation metrics
 # Metrics computed in every CV fold. 'average_precision' = PR-AUC, our main metric,
 # because with only 14.6% positives accuracy is misleading (always predicting
 # "no incident" already scores 85%).
@@ -43,6 +44,7 @@ SCORING = {
 REFIT_METRIC = "pr_auc"
 
 
+# CW Q4.4 · Choosing the setting: one-standard-error rule
 # How "complex" each setting is - used by the one-standard-error rule below.
 # Higher tuple = simpler model. RF: bigger leaves, fewer trees, shallower trees.
 # LR: smaller C = stronger regularisation = simpler.
@@ -65,6 +67,7 @@ def one_std_rule(cv_results: dict) -> int:
     return int(max(ok, key=lambda i: _simplicity(cv_results["params"][i])))
 
 
+# CW Q4.2 · Two candidate model families (+ their Q4.4 search spaces)
 def candidate_models() -> dict:
     """The two model families and their search spaces.
 
@@ -98,16 +101,19 @@ def candidate_models() -> dict:
     }
 
 
+# CW Q5.2 · Stratified k-fold cross-validation
 def _cv():
     return StratifiedKFold(n_splits=config.CV_FOLDS, shuffle=True,
                            random_state=config.RANDOM_STATE)
 
 
+# CW Q4.3 · Experimental logging (MLflow tracking)
 def setup_mlflow() -> None:
     mlflow.set_tracking_uri(config.MLFLOW_TRACKING_URI)
     mlflow.set_experiment(config.MLFLOW_EXPERIMENT)
 
 
+# CW Q4.4 · Hyperparameter tuning with GridSearchCV, every combination logged (Q4.3)
 def tune_model(name: str, X_train: pd.DataFrame, y_train: pd.Series, verbose: int = 0):
     """Run GridSearchCV for one model family and log everything to MLflow.
 
@@ -164,6 +170,7 @@ def tune_model(name: str, X_train: pd.DataFrame, y_train: pd.Series, verbose: in
     return search, table
 
 
+# CW Q5.2 / Q5.5 · Out-of-fold predictions: choose the threshold without the test set
 def out_of_fold_proba(estimator, X_train, y_train) -> np.ndarray:
     """Probabilities for every training row from a model that never saw that row.
 
@@ -173,6 +180,7 @@ def out_of_fold_proba(estimator, X_train, y_train) -> np.ndarray:
                              method="predict_proba", n_jobs=1)[:, 1]
 
 
+# CW Q4.6 · Versioning & artefacts
 def save_artefacts(model, metadata: dict, version: str = config.MODEL_VERSION,
                    promote: bool = True):
     """Save the fitted pipeline and a metadata JSON, both tagged with the version.
@@ -196,6 +204,7 @@ def save_artefacts(model, metadata: dict, version: str = config.MODEL_VERSION,
     return model_path, meta_path
 
 
+# CW Q4.3 / Q4.6 · Register the chosen model in MLflow
 def register_in_mlflow(model, X_example: pd.DataFrame, metrics: dict, params: dict,
                        version: str = config.MODEL_VERSION) -> str:
     """Log the final chosen model as an MLflow model and register it (Week 7)."""

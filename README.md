@@ -7,11 +7,15 @@ so the operations team can intervene before it happens (each delay minute ≈ £
 
 ## The three notebooks (run in order)
 
-| Notebook | Brief tasks | Reads | Writes | Run time |
+| Notebook | Coursework questions | Reads | Writes | Run time |
 |---|---|---|---|---|
-| `notebooks/01_data_preparation.ipynb` | 1 Data preparation · 2 EDA · 3 Feature engineering | `data/raw/TNR_Data.csv` | `data/processed/` train/test split + manifest | < 1 min |
-| `notebooks/02_model_training.ipynb` | 4 Model development · 5 Evaluation · 6 Bias evidence | `data/processed/` | `models/` v1, v2, v3 + metadata; promotes the best to `models/LATEST` | ~60 min |
-| `notebooks/03_production.ipynb` | 4.5 Tests · 5 Deployment & monitoring | `models/LATEST` | prediction log, monitoring report | < 1 min |
+| `notebooks/01_data_preparation.ipynb` | Q1.1–Q1.5 · Q2.1–Q2.3 · Q3.1–Q3.5 | `data/raw/TNR_Data.csv` | `data/processed/` train/test split + manifest | < 1 min |
+| `notebooks/02_model_training.ipynb` | Q4.1–Q4.4 · Q4.6 · Q5.1–Q5.5 · Q6.1 | `data/processed/` | `models/` v1, v2, v3 + metadata; promotes the best to `models/LATEST` | ~60 min |
+| `notebooks/03_production.ipynb` | Q4.5 · Q4.6 · Q5.6 · Q5.7 | `models/LATEST` | prediction log, monitoring report | < 1 min |
+
+Every coursework question has its own cell in the notebooks (its number and the brief's wording),
+followed by the cells that answer it; the code in `src/`, `app/` and `tests/` is tagged the same way
+(`# CW Q…`). Q6.2–Q6.4 are answered in the report.
 
 Notebook 02 trains in three stages (baseline → hyper-parameter tuning → better features + ensemble),
 puts every candidate on one cross-validation leaderboard, saves each stage's winner as a version and

@@ -18,6 +18,12 @@ Two preprocessors:
     * build_onehot_te_preprocessor() - for Random Forest: v1's imputation + one-hot
       encoding, plus the same target-encoded crosses.
 
+Coursework questions in this file:
+    Q3.3  Feature crossing ........ FeatureBuilderV3 (interaction categories, cyclical hour, flags)
+    Q3.2  Encoding ................ target encoding (cross-fitted) and native categorical coding
+    Q3.1  Missing data ............ dwell_missing flag; gradient boosting handles NaN natively
+    Q4.1  Reproducible pipeline ... build_pipeline_v3()
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations
@@ -50,6 +56,7 @@ NATIVE_CATEGORICAL = list(config.CATEGORICAL_FEATURES)
 NUMERIC_V3 = list(config.NUMERIC_FEATURES) + EXTRA_NUMERIC
 
 
+# CW Q3.3 · Feature crossing (v3): interaction categories + extra features
 class FeatureBuilderV3(FeatureBuilder):
     """v1 features (temperature fix + 5 crossed numeric features) plus the v3 additions.
     Stateless: learns nothing in fit()."""
@@ -66,10 +73,12 @@ class FeatureBuilderV3(FeatureBuilder):
         return X
 
 
+# CW Q3.2 · Encoding (v3): target encoding, cross-fitted so a row never sees its own label
 def _target_encoder() -> TargetEncoder:
     return TargetEncoder(target_type="binary", cv=5, shuffle=True, random_state=RANDOM_STATE)
 
 
+# CW Q3.1 / Q3.2 · Preprocessing for gradient boosting: native categories, NaN kept
 def build_native_preprocessor(use_crosses: bool = True) -> ColumnTransformer:
     """Native-categorical layout for HistGradientBoosting.
     Output column order: [native categoricals][target-encoded crosses][numerics];
@@ -82,6 +91,7 @@ def build_native_preprocessor(use_crosses: bool = True) -> ColumnTransformer:
     return ColumnTransformer(parts, remainder="drop")
 
 
+# CW Q3.1 / Q3.2 · Preprocessing for the Random Forest: imputation + one-hot + target encoding
 def build_onehot_te_preprocessor() -> ColumnTransformer:
     """v1 preprocessing (median impute + scale, mode impute + one-hot) + target-encoded crosses."""
     numeric = Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())])
@@ -92,6 +102,7 @@ def build_onehot_te_preprocessor() -> ColumnTransformer:
                               ("te", _target_encoder(), CROSS_FEATURES)], remainder="drop")
 
 
+# CW Q4.1 · Reproducible ML pipeline (v3)
 def build_pipeline_v3(model, layout: str = "native", use_crosses: bool = True) -> Pipeline:
     """FeatureBuilderV3 -> preprocessor -> model.  layout: 'native' (HGB) or 'onehot' (RF)."""
     pre = build_native_preprocessor(use_crosses) if layout == "native" else build_onehot_te_preprocessor()

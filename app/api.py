@@ -13,6 +13,9 @@ Endpoints
 Every prediction is appended to logs/predictions.csv; src/monitor.py reads that file
 to check for drift (monitoring).
 
+Coursework questions: Q5.6 deployment as an API (this file); every request is logged
+for Q5.7 monitoring; input validation repeats the Q1.2 schema check.
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations
@@ -36,7 +39,7 @@ from src.features import FeatureBuilder  # noqa: E402,F401  (needed to unpickle 
 
 
 # ---------------------------------------------------------------------------
-# Request schema - pydantic validates types and ranges before the model runs
+# CW Q5.6 · Request schema - pydantic validates types and ranges before the model runs
 # ---------------------------------------------------------------------------
 class TrainEvent(BaseModel):
     origin: str = Field(..., examples=["KGX"])
@@ -76,7 +79,7 @@ class Prediction(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Load the model once at start-up
+# CW Q5.6 · Load the live model (Q4.6 registry) once at start-up
 # ---------------------------------------------------------------------------
 def _load():
     version = (config.MODELS_DIR / "LATEST").read_text().strip()
@@ -91,6 +94,7 @@ app = FastAPI(title="TNR Train Incident Prediction API",
               version=META["model_version"])
 
 
+# CW Q5.7 · Log every request so the deployed model can be monitored
 def _log(rows: pd.DataFrame, proba, labels):
     """Append each request + prediction to logs/predictions.csv (for monitoring)."""
     config.LOGS_DIR.mkdir(parents=True, exist_ok=True)
@@ -116,6 +120,7 @@ def _predict(events: List[TrainEvent]) -> List[Prediction]:
             for p, l in zip(proba, labels)]
 
 
+# CW Q5.6 · Endpoints
 @app.get("/health")
 def health():
     return {"status": "ok", "model": META["model_name"], "model_version": META["model_version"],

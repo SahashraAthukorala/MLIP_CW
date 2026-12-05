@@ -1,15 +1,15 @@
 """
 data.py - Data ingestion, overview, quality analysis, cleaning and splitting.
 
-Covers coursework section 1 (problem formulation, data ingestion and preparation):
-    * load_data()         -> reproducible ingestion from data/raw
-    * validate_schema()   -> input schema check (also used by the tests and the API)
-    * data_overview()     -> dimensions + feature data types
-    * quality_report()    -> % missing per feature, duplicates, inconsistencies
-    * clean_data()        -> consistency fix for impossible temperatures + text tidy-up
-    * split_data()        -> stratified 80/20 train/test split
-    * save_processed()    -> write the split to data/processed (hand-over to notebook 02)
-    * load_processed()    -> read it back, checking it came from the current raw file
+Covers coursework task 1 (problem formulation, data ingestion and preparation):
+    * Q1.2 load_data()         -> reproducible ingestion from data/raw
+    * Q1.2 validate_schema()   -> input schema check (also used by the Q4.5 tests and the API)
+    * Q1.3 data_overview()     -> dimensions + feature data types
+    * Q1.4 quality_report()    -> % missing per feature, duplicates, inconsistencies
+    * Q1.5 clean_data()        -> consistency fix for impossible temperatures + text tidy-up
+    *      split_data()        -> stratified 80/20 train/test split (made before anything is fitted)
+    * Q4.1 save_processed()    -> write the split to data/processed (hand-over to notebook 02)
+    * Q4.1 load_processed()    -> read it back, checking it came from the current raw file
 
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
@@ -27,7 +27,7 @@ from src import config
 
 
 # ---------------------------------------------------------------------------
-# Ingestion
+# CW Q1.2 · Data ingestion (+ input schema check, also used by the Q4.5 tests)
 # ---------------------------------------------------------------------------
 def load_data(path: Path | str = config.RAW_DATA_PATH) -> pd.DataFrame:
     """Load the raw TNR CSV and check that it has the expected columns."""
@@ -59,7 +59,7 @@ def file_md5(path: Path | str = config.RAW_DATA_PATH) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Overview & quality
+# CW Q1.3 · Data overview
 # ---------------------------------------------------------------------------
 def data_overview(df: pd.DataFrame) -> pd.DataFrame:
     """One row per column: data type, non-null count, number of unique values, example."""
@@ -71,6 +71,9 @@ def data_overview(df: pd.DataFrame) -> pd.DataFrame:
     })
 
 
+# ---------------------------------------------------------------------------
+# CW Q1.4 · Data quality analysis: % missing, duplicates, inconsistencies
+# ---------------------------------------------------------------------------
 def quality_report(df: pd.DataFrame) -> dict:
     """Quantify data quality problems.
 
@@ -94,7 +97,7 @@ def quality_report(df: pd.DataFrame) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Cleaning
+# CW Q1.5 · Data cleaning: consistency fix
 # ---------------------------------------------------------------------------
 def fix_temperature(df: pd.DataFrame) -> pd.DataFrame:
     """Consistency fix: the hourly temperature must lie between that hour's min and max.
@@ -124,7 +127,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# Split
+# Stratified train/test split (made once, before anything is fitted: no leakage)
 # ---------------------------------------------------------------------------
 def split_data(df: pd.DataFrame):
     """Stratified 80/20 split so train and test keep the same 14.6% incident rate."""
@@ -136,7 +139,7 @@ def split_data(df: pd.DataFrame):
 
 
 # ---------------------------------------------------------------------------
-# Hand-over between notebooks: the prepared, split data
+# CW Q4.1 · Reproducible hand-over between notebooks: the prepared, split data
 # ---------------------------------------------------------------------------
 TRAIN_FILE = config.PROCESSED_DIR / "train.parquet"
 TEST_FILE = config.PROCESSED_DIR / "test.parquet"

@@ -1,5 +1,5 @@
 """
-test_pipeline.py - Basic automated tests (coursework section 4 "Tests").
+test_pipeline.py - Basic automated tests (coursework Q4.5 "Tests").
 
 Run from the project root:   python -m pytest -v
 
@@ -35,17 +35,20 @@ def sample(raw):
     return clean_data(raw).sample(500, random_state=config.RANDOM_STATE)
 
 
+# CW Q4.5 · Input schema check
 def test_input_schema(raw):
     assert list(raw.columns) == config.EXPECTED_COLUMNS
     assert raw[config.TARGET].dropna().isin([True, False]).all()
     assert raw.shape[0] > 0
 
 
+# CW Q4.5 · Input schema check (bad data is rejected)
 def test_schema_check_rejects_missing_column(raw):
     with pytest.raises(ValueError, match="location"):
         validate_schema(raw.drop(columns=["location"]))
 
 
+# CW Q4.5 · Preprocessing assertion: the Q1.5 cleaning rule works
 def test_temperature_consistency_fix(raw):
     cleaned = clean_data(raw)
     assert (cleaned["temp"] <= cleaned["temp_max"] + 0.01).all()
@@ -53,6 +56,7 @@ def test_temperature_consistency_fix(raw):
     assert cleaned["temp"].max() < 45  # the 109 C sensor errors are gone
 
 
+# CW Q4.5 · Preprocessing assertion: Q3.1 imputation and Q3.2 encoding
 def test_preprocessing_has_no_nans_and_fixed_width(sample):
     X = sample.drop(columns=[config.TARGET])
     assert X["dwell_time"].isna().any(), "sample should contain missing dwell_time"
@@ -66,6 +70,7 @@ def test_preprocessing_has_no_nans_and_fixed_width(sample):
     assert pre.transform(odd).shape[1] == out.shape[1]
 
 
+# CW Q4.5 · Model predicts the correct shape
 def test_model_predicts_correct_shape(sample):
     import joblib
     version = (config.MODELS_DIR / "LATEST").read_text().strip()
@@ -76,6 +81,7 @@ def test_model_predicts_correct_shape(sample):
     assert ((proba >= 0) & (proba <= 1)).all()
 
 
+# CW Q4.5 / Q5.6 · The deployed API works and rejects invalid input
 def test_api_health_and_predict(sample):
     from fastapi.testclient import TestClient
     from app.api import app

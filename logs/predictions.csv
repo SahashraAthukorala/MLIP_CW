@@ -1210,3 +1210,4 @@ timestamp_utc,origin,dest,location,dwell_time,on_train_bookings,on_train_forecas
 2026-12-04T18:29:22+00:00,KGX,LDS,KGX,,119.0,164.76,0.0,24.43,24.29,23.09,26.73,1013.0,52.0,2.24,0.0,0.0,100.0,Clouds,June,Saturday,17,Evening,Evening,Evening,D,23,0.27609915499942306,True,3.0.0
 2026-12-04T18:29:22+00:00,KGX,EDB,YRK,3.0,66.0,66.54,59.0,14.45,14.04,13.33,15.23,1018.0,80.0,4.28,0.0,0.0,100.0,Clouds,July,Friday,16,Evening,Noon,Evening,S,21,0.5083647118719854,True,3.0.0
 2026-12-04T18:29:22+00:00,KGX,EDB,PBO,1.0,125.0,125.32,41.0,18.78,18.72,17.97,19.47,1018.0,77.0,5.66,0.0,0.0,100.0,Clouds,August,Saturday,9,Morning,Morning,Noon,S,9,0.3410264442236438,True,3.0.0
+2026-12-05T09:33:28+00:00,KGX,LCN,KGX,10.0,65.0,109.29,0.0,13.1,12.76,12.17,13.65,1013.0,88.0,3.09,0.0,0.0,100.0,Clouds,May,Tuesday,8,Morning,Morning,Morning,B,80,0.06880737025346254,False,3.0.0

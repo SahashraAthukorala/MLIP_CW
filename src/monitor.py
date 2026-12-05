@@ -1,7 +1,7 @@
 """
 monitor.py - Monitoring the deployed model (data drift, prediction drift, performance).
 
-Covers coursework section 5 "Monitor the deployed model":
+Covers coursework Q5.7 "Monitor the deployed model":
     * psi()                    -> Population Stability Index for one feature
     * drift_report()           -> PSI for every monitored feature vs the training data
     * monitor_batch()          -> drift + prediction rate + (if labels known) recall / PR-AUC
@@ -39,7 +39,7 @@ MONTH_NUM = {m: i for i, m in enumerate(
 
 
 # ---------------------------------------------------------------------------
-# PSI
+# CW Q5.7 · Data drift: Population Stability Index (PSI)
 # ---------------------------------------------------------------------------
 def psi(reference: pd.Series, current: pd.Series, bins: int = 10) -> float:
     """Population Stability Index.
@@ -78,7 +78,7 @@ def drift_report(reference: pd.DataFrame, current: pd.DataFrame) -> pd.DataFrame
 
 
 # ---------------------------------------------------------------------------
-# Batch monitoring
+# CW Q5.7 · Batch monitoring: drift, prediction rate, performance, alerts
 # ---------------------------------------------------------------------------
 def load_model_and_meta(version: str | None = None):
     version = version or (config.MODELS_DIR / "LATEST").read_text().strip()

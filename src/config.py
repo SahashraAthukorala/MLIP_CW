@@ -5,12 +5,20 @@ Every path, column list and constant lives here so the rest of the code never
 hard-codes anything. Paths are built relative to the project root with pathlib,
 so the project runs on Windows, macOS or Linux without edits.
 
+Coursework questions in this file (numbering as in the brief):
+    Q1.2  Data ingestion ............ paths built with pathlib, relative to the project root
+    Q4.1  Reproducible pipeline ..... one random seed, split size and number of CV folds
+    Q3.4  Feature selection ......... DROP_COLUMNS (with reasons), NUMERIC/CATEGORICAL_FEATURES
+    Q1.1  Problem framing / Q5.5 .... business cost of a missed incident and of a false alarm
+    Q5.6  Deployment ................ MODEL_INPUT_COLUMNS = the API request schema
+    Q5.7  Monitoring ................ PSI and recall-drop alert thresholds
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# Paths (all relative to the project root folder)
+# CW Q1.2 · Data ingestion: paths (all relative to the project root folder)
 # ---------------------------------------------------------------------------
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RAW_DATA_PATH = ROOT_DIR / "data" / "raw" / "TNR_Data.csv"
@@ -28,7 +36,7 @@ MLFLOW_EXPERIMENT = "tnr-incident-prediction"
 REGISTERED_MODEL_NAME = "tnr-incident-model"
 
 # ---------------------------------------------------------------------------
-# Reproducibility
+# CW Q4.1 · Reproducibility: fixed seed, split and CV settings
 # ---------------------------------------------------------------------------
 RANDOM_STATE = 42
 TEST_SIZE = 0.20          # 80 / 20 stratified hold-out split
@@ -36,7 +44,7 @@ CV_FOLDS = 5              # stratified k-fold
 MODEL_VERSION = "1.0.0"   # bump when the model is retrained
 
 # ---------------------------------------------------------------------------
-# Columns
+# CW Q1.2 input schema · CW Q3.4 feature selection (columns kept / dropped, with reasons)
 # ---------------------------------------------------------------------------
 TARGET = "is_incident"
 
@@ -77,7 +85,7 @@ CATEGORICAL_FEATURES = [
 ]
 
 # ---------------------------------------------------------------------------
-# Business cost assumptions used to choose the decision threshold
+# CW Q1.1 / Q5.5 · Business cost assumptions used to choose the decision threshold
 # ---------------------------------------------------------------------------
 # The brief states each delay minute costs ~GBP 250. We ASSUME an incident that is
 # missed causes ~10 minutes of delay (GBP 2,500), while a false alarm costs one
@@ -88,13 +96,13 @@ COST_FALSE_NEGATIVE = COST_PER_DELAY_MINUTE * ASSUMED_DELAY_MINUTES_PER_INCIDENT
 COST_FALSE_POSITIVE = COST_PER_DELAY_MINUTE * 1                                   # 250
 
 # ---------------------------------------------------------------------------
-# Monitoring thresholds
+# CW Q5.7 · Monitoring thresholds
 # ---------------------------------------------------------------------------
 PSI_WARN = 0.10     # 0.10 - 0.20: moderate shift, watch
 PSI_ALERT = 0.20    # > 0.20: significant shift, investigate / retrain
 RECALL_DROP_ALERT = 0.10  # alert if recall falls 10 points below the test result
 
-# Raw fields the model needs at prediction time (the API request schema).
+# CW Q5.6 · Raw fields the model needs at prediction time (the API request schema).
 # FeatureBuilder uses temp_min/temp_max/feels_like/on_train_forecast to clean and
 # derive features, so they are required even though they are not fed to the model.
 MODEL_INPUT_COLUMNS = [

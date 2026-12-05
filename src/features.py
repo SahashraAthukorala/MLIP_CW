@@ -1,11 +1,12 @@
 """
 features.py - Feature engineering and the preprocessing part of the ML pipeline.
 
-Covers coursework section 3 (feature engineering and transformation):
-    * FeatureBuilder        -> temperature consistency fix + 5 crossed/derived features
-    * build_preprocessor()  -> missing-data imputation, encoding and scaling
-                              (a ColumnTransformer that also performs feature selection,
-                               because only the listed columns are passed through)
+Covers coursework task 3 (feature engineering and transformation) and Q4.1:
+    * FeatureBuilder        -> Q3.3 feature crossing: 5 derived features
+                               (+ the Q1.5 temperature consistency fix, repeated for API inputs)
+    * build_preprocessor()  -> Q3.1 missing-data imputation, Q3.2 encoding and scaling,
+                               Q3.4 feature selection (only the listed columns are passed through)
+    * build_pipeline()      -> Q4.1 the reproducible pipeline: features -> preprocessing -> model
 
 Everything here is a scikit-learn transformer, so it is fitted on the TRAINING data
 only and re-applied identically inside cross-validation, on the test set and in the
@@ -28,6 +29,7 @@ from src import config
 PEAK_HOURS = {7, 8, 9, 16, 17, 18, 19}   # UK commuter peaks
 
 
+# CW Q3.3 · Feature crossing: new features justified by domain insight
 class FeatureBuilder(BaseEstimator, TransformerMixin):
     """Adds domain-driven features. Stateless: it learns nothing in fit().
 
@@ -67,6 +69,7 @@ class FeatureBuilder(BaseEstimator, TransformerMixin):
                           ["load_ratio", "passenger_flow", "feels_gap", "bad_weather", "is_peak"])
 
 
+# CW Q3.1 missing data · CW Q3.2 encoding & scaling · CW Q3.4 feature selection
 def build_preprocessor() -> ColumnTransformer:
     """Imputation + scaling for numeric columns, imputation + one-hot for categoricals.
 
@@ -97,6 +100,7 @@ def build_preprocessor() -> ColumnTransformer:
     )
 
 
+# CW Q4.1 · Reproducible ML pipeline
 def build_pipeline(model) -> Pipeline:
     """The full, reproducible pipeline: raw rows in -> probability out."""
     return Pipeline([

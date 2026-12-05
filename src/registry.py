@@ -14,6 +14,9 @@ ever LOADS whichever version models/LATEST points to.
     load(version)    -> (model, metadata) for a version (default: the live one)
     promote(version) -> make a version live; returns the previous one so it can be rolled back
 
+Coursework questions: Q4.6 versioning & artefacts (save, list, load, promote, roll back);
+the API (Q5.6) and monitoring (Q5.7) load the version in models/LATEST through this module.
+
 Developed with AI assistance (Claude, Anthropic) - see README "Academic integrity".
 """
 from __future__ import annotations
@@ -70,6 +73,7 @@ def list_versions() -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("version", key=order, ascending=False).reset_index(drop=True)
 
 
+# CW Q4.6 · Promotion and rollback
 def promote(version: str) -> str | None:
     """Point models/LATEST at `version` after checking its files exist and fit the API contract.
     Returns the previously live version (use it to roll back)."""

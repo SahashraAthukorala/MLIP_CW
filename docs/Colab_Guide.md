@@ -132,7 +132,7 @@ colab_setup.save()
 
    | Check | Expected |
    |---|---|
-   | Leaderboard (section 6), best candidate | `ensemble_v3`, CV PR-AUC ≈ 0.4021 |
+   | Leaderboard (Q5.4, “choosing the model to deploy”), best candidate | `ensemble_v3`, CV PR-AUC ≈ 0.4021 |
    | Test PR-AUC of v3.0.0 | ≈ 0.4210 |
    | Promotion message | `models/LATEST: None -> 3.0.0` (*None* because no model existed before this run) |
    | Saving | `saved models/tnr_model_v1.0.0.joblib … reload check passed` (and v2.0.0, v3.0.0) |
